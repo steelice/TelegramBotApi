@@ -33,6 +33,8 @@ class MessageTest extends AbstractTypeTest
             'chat' => ChatTest::getMinResponse(),
 
             'from' => UserTest::getMinResponse(),
+            'receiver_user' => UserTest::getMinResponse(),
+            'ephemeral_message_id' => 55,
             'forward_from' => UserTest::getMinResponse(),
             'forward_from_chat' => ChatTest::getMinResponse(),
             'forward_from_message_id' => 2,
@@ -106,6 +108,8 @@ class MessageTest extends AbstractTypeTest
         $this->assertEquals(ChatTest::createMinInstance(), $item->getChat());
 
         $this->assertNull($item->getFrom());
+        $this->assertNull($item->getReceiverUser());
+        $this->assertNull($item->getEphemeralMessageId());
         $this->assertNull($item->getReplyToMessage());
         $this->assertNull($item->getViaBot());
         $this->assertNull($item->getEditDate());
@@ -162,6 +166,8 @@ class MessageTest extends AbstractTypeTest
         $this->assertEquals(ChatTest::createMinInstance(), $item->getChat());
 
         $this->assertEquals(UserTest::createMinInstance(), $item->getFrom());
+        $this->assertEquals(UserTest::createMinInstance(), $item->getReceiverUser());
+        $this->assertEquals(55, $item->getEphemeralMessageId());
         $this->assertEquals(MessageTest::createMinInstance(), $item->getReplyToMessage());
         $this->assertEquals(UserTest::createMinInstance(), $item->getViaBot());
         $this->assertEquals(1682343643, $item->getEditDate());

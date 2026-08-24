@@ -27,6 +27,7 @@ use TelegramBot\Api\Types\InputMedia\ArrayOfInputMedia;
 use TelegramBot\Api\Types\InputMedia\InputMedia;
 use TelegramBot\Api\Types\MaskPosition;
 use TelegramBot\Api\Types\Message;
+use TelegramBot\Api\Types\MessageEntity;
 use TelegramBot\Api\Types\MessageId;
 use TelegramBot\Api\Types\Poll;
 use TelegramBot\Api\Types\ReplyKeyboardMarkup;
@@ -333,6 +334,33 @@ class BotApi
     }
 
     /**
+     * Adds the ephemeral message parameters to the request data of a sending method.
+     *
+     * Both parameters are omitted when they are not set, so that a regular (non-ephemeral)
+     * message is sent exactly as before.
+     *
+     * @param array $data
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will
+     *                                 receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query
+     *                                     which triggered the message if any.
+     *
+     * @return array
+     */
+    protected function withEphemeralParams(array $data, $receiverUserId = null, $callbackQueryId = null)
+    {
+        if (null !== $receiverUserId) {
+            $data['receiver_user_id'] = $receiverUserId;
+        }
+
+        if (null !== $callbackQueryId) {
+            $data['callback_query_id'] = $callbackQueryId;
+        }
+
+        return $data;
+    }
+
+    /**
      * Use this method to send text messages. On success, the sent \TelegramBot\Api\Types\Message is returned.
      *
      * @param int|float|string $chatId
@@ -347,6 +375,8 @@ class BotApi
      * @param bool|null $allowSendingWithoutReply
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
      * @param LinkPreviewOptions|null $linkPreviewOptions Link preview generation options for the message.
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      * @throws InvalidArgumentException
@@ -364,7 +394,9 @@ class BotApi
         $protectContent = null,
         $allowSendingWithoutReply = null,
         $replyParameters = null,
-        $linkPreviewOptions = null
+        $linkPreviewOptions = null,
+        $receiverUserId = null,
+        $callbackQueryId = null
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -388,7 +420,7 @@ class BotApi
             ]);
         }
 
-        return Message::fromResponse($this->call('sendMessage', [
+        return Message::fromResponse($this->call('sendMessage', $this->withEphemeralParams([
             'chat_id' => $chatId,
             'text' => $text,
             'message_thread_id' => $messageThreadId,
@@ -398,7 +430,7 @@ class BotApi
             'protect_content' => (bool) $protectContent,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson(),
             'link_preview_options' => is_null($linkPreviewOptions) ? $linkPreviewOptions : $linkPreviewOptions->toJson()
-        ]));
+        ], $receiverUserId, $callbackQueryId)));
     }
 
     /**
@@ -483,6 +515,8 @@ class BotApi
      * @param bool|null $protectContent
      * @param bool|null $allowSendingWithoutReply
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      * @throws Exception
@@ -498,7 +532,9 @@ class BotApi
         $messageThreadId = null,
         $protectContent = null,
         $allowSendingWithoutReply = null,
-        $replyParameters = null
+        $replyParameters = null,
+        $receiverUserId = null,
+        $callbackQueryId = null
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -513,7 +549,7 @@ class BotApi
             ]);
         }
 
-        return Message::fromResponse($this->call('sendContact', [
+        return Message::fromResponse($this->call('sendContact', $this->withEphemeralParams([
             'chat_id' => $chatId,
             'phone_number' => $phoneNumber,
             'first_name' => $firstName,
@@ -523,7 +559,7 @@ class BotApi
             'disable_notification' => (bool) $disableNotification,
             'protect_content' => (bool) $protectContent,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson()
-        ]));
+        ], $receiverUserId, $callbackQueryId)));
     }
 
     /**
@@ -703,6 +739,8 @@ class BotApi
      * @param bool|null $protectContent
      * @param bool|null $allowSendingWithoutReply
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      *
@@ -719,7 +757,9 @@ class BotApi
         $messageThreadId = null,
         $protectContent = null,
         $allowSendingWithoutReply = null,
-        $replyParameters = null
+        $replyParameters = null,
+        $receiverUserId = null,
+        $callbackQueryId = null
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -734,7 +774,7 @@ class BotApi
             ]);
         }
 
-        return Message::fromResponse($this->call('sendLocation', [
+        return Message::fromResponse($this->call('sendLocation', $this->withEphemeralParams([
             'chat_id' => $chatId,
             'latitude' => $latitude,
             'longitude' => $longitude,
@@ -744,7 +784,7 @@ class BotApi
             'disable_notification' => (bool) $disableNotification,
             'protect_content' => (bool) $protectContent,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson()
-        ]));
+        ], $receiverUserId, $callbackQueryId)));
     }
 
     /**
@@ -834,6 +874,8 @@ class BotApi
      * @param bool|null $protectContent
      * @param bool|null $allowSendingWithoutReply
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      * @throws Exception
@@ -851,7 +893,9 @@ class BotApi
         $messageThreadId = null,
         $protectContent = null,
         $allowSendingWithoutReply = null,
-        $replyParameters = null
+        $replyParameters = null,
+        $receiverUserId = null,
+        $callbackQueryId = null
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -866,7 +910,7 @@ class BotApi
             ]);
         }
 
-        return Message::fromResponse($this->call('sendVenue', [
+        return Message::fromResponse($this->call('sendVenue', $this->withEphemeralParams([
             'chat_id' => $chatId,
             'latitude' => $latitude,
             'longitude' => $longitude,
@@ -878,7 +922,7 @@ class BotApi
             'disable_notification' => (bool) $disableNotification,
             'protect_content' => (bool) $protectContent,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson()
-        ]));
+        ], $receiverUserId, $callbackQueryId)));
     }
 
     /**
@@ -893,6 +937,8 @@ class BotApi
      * @param bool $allowSendingWithoutReply Pass True if the message should be sent even if the specified replied-to message is not found
      * @param string|null $messageThreadId
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      * @throws InvalidArgumentException
@@ -907,7 +953,9 @@ class BotApi
         $protectContent = false,
         $allowSendingWithoutReply = null,
         $messageThreadId = null,
-        $replyParameters = null
+        $replyParameters = null,
+        $receiverUserId = null,
+        $callbackQueryId = null
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -922,7 +970,7 @@ class BotApi
             ]);
         }
 
-        return Message::fromResponse($this->call('sendSticker', [
+        return Message::fromResponse($this->call('sendSticker', $this->withEphemeralParams([
             'chat_id' => $chatId,
             'sticker' => $sticker,
             'message_thread_id' => $messageThreadId,
@@ -930,7 +978,7 @@ class BotApi
             'disable_notification' => (bool) $disableNotification,
             'protect_content' => (bool) $protectContent,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson()
-        ]));
+        ], $receiverUserId, $callbackQueryId)));
     }
 
     /**
@@ -1169,6 +1217,9 @@ class BotApi
      * @param bool|null $allowSendingWithoutReply
      * @param \CURLFile|\CURLStringFile|string|null $thumbnail
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
+     * @param bool $hasSpoiler
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      * @throws InvalidArgumentException
@@ -1190,6 +1241,8 @@ class BotApi
         $thumbnail = null,
         $replyParameters = null,
         bool $hasSpoiler = false,
+        $receiverUserId = null,
+        $callbackQueryId = null,
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -1204,7 +1257,7 @@ class BotApi
             ]);
         }
 
-        return Message::fromResponse($this->call('sendVideo', [
+        return Message::fromResponse($this->call('sendVideo', $this->withEphemeralParams([
             'chat_id' => $chatId,
             'video' => $video,
             'duration' => $duration,
@@ -1218,7 +1271,7 @@ class BotApi
             'thumbnail' => $thumbnail,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson(),
             'has_spoiler' => $hasSpoiler,
-        ]));
+        ], $receiverUserId, $callbackQueryId)));
     }
 
     /**
@@ -1239,6 +1292,9 @@ class BotApi
      * @param bool|null $allowSendingWithoutReply
      * @param \CURLFile|\CURLStringFile|string|null $thumbnail
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
+     * @param bool $hasSpoiler
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      * @throws InvalidArgumentException
@@ -1259,6 +1315,8 @@ class BotApi
         $thumbnail = null,
         $replyParameters = null,
         bool $hasSpoiler = false,
+        $receiverUserId = null,
+        $callbackQueryId = null,
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -1273,7 +1331,7 @@ class BotApi
             ]);
         }
 
-        return Message::fromResponse($this->call('sendAnimation', [
+        return Message::fromResponse($this->call('sendAnimation', $this->withEphemeralParams([
             'chat_id' => $chatId,
             'animation' => $animation,
             'duration' => $duration,
@@ -1286,7 +1344,7 @@ class BotApi
             'thumbnail' => $thumbnail,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson(),
             'has_spoiler' => $hasSpoiler,
-        ]));
+        ], $receiverUserId, $callbackQueryId)));
     }
 
     /**
@@ -1310,6 +1368,8 @@ class BotApi
      * @param int|null $messageThreadId
      * @param bool|null $protectContent
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      * @throws InvalidArgumentException
@@ -1327,7 +1387,9 @@ class BotApi
         $parseMode = null,
         $messageThreadId = null,
         $protectContent = null,
-        $replyParameters = null
+        $replyParameters = null,
+        $receiverUserId = null,
+        $callbackQueryId = null
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -1342,7 +1404,7 @@ class BotApi
             ]);
         }
 
-        return Message::fromResponse($this->call('sendVoice', [
+        return Message::fromResponse($this->call('sendVoice', $this->withEphemeralParams([
             'chat_id' => $chatId,
             'voice' => $voice,
             'caption' => $caption,
@@ -1353,7 +1415,7 @@ class BotApi
             'parse_mode' => $parseMode,
             'protect_content' => (bool) $protectContent,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson()
-        ]));
+        ], $receiverUserId, $callbackQueryId)));
     }
 
     /**
@@ -1415,6 +1477,8 @@ class BotApi
      * @param bool|null $allowSendingWithoutReply
      * @param \CURLFile|\CURLStringFile|string|null $thumbnail
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      * @throws InvalidArgumentException
@@ -1437,7 +1501,9 @@ class BotApi
         $protectContent = null,
         $allowSendingWithoutReply = null,
         $thumbnail = null,
-        $replyParameters = null
+        $replyParameters = null,
+        $receiverUserId = null,
+        $callbackQueryId = null
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -1452,7 +1518,7 @@ class BotApi
             ]);
         }
 
-        return Message::fromResponse($this->call('sendAudio', [
+        return Message::fromResponse($this->call('sendAudio', $this->withEphemeralParams([
             'chat_id' => $chatId,
             'audio' => $audio,
             'duration' => $duration,
@@ -1464,7 +1530,7 @@ class BotApi
             'protect_content' => (bool) $protectContent,
             'thumbnail' => $thumbnail,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson()
-        ]));
+        ], $receiverUserId, $callbackQueryId)));
     }
 
     /**
@@ -1481,6 +1547,10 @@ class BotApi
      * @param bool|null $protectContent
      * @param bool|null $allowSendingWithoutReply
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
+     * @param bool|null $hasSpoiler
+     * @param bool|null $showCaptionAboveMedia
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      * @throws InvalidArgumentException
@@ -1500,6 +1570,8 @@ class BotApi
         $replyParameters = null,
         ?bool $hasSpoiler = null,
         ?bool $showCaptionAboveMedia = null,
+        $receiverUserId = null,
+        $callbackQueryId = null,
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -1514,7 +1586,7 @@ class BotApi
             ]);
         }
 
-        $data = [
+        $data = $this->withEphemeralParams([
             'chat_id' => $chatId,
             'photo' => $photo,
             'caption' => $caption,
@@ -1524,7 +1596,7 @@ class BotApi
             'parse_mode' => $parseMode,
             'protect_content' => (bool)$protectContent,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson()
-        ];
+        ], $receiverUserId, $callbackQueryId);
 
         if ($hasSpoiler !== null) {
             $data['has_spoiler'] = $hasSpoiler;
@@ -1553,6 +1625,8 @@ class BotApi
      * @param bool|null $allowSendingWithoutReply
      * @param \CURLFile|\CURLStringFile|string|null $thumbnail
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      * @throws InvalidArgumentException
@@ -1570,7 +1644,9 @@ class BotApi
         $protectContent = null,
         $allowSendingWithoutReply = null,
         $thumbnail = null,
-        $replyParameters = null
+        $replyParameters = null,
+        $receiverUserId = null,
+        $callbackQueryId = null
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -1585,7 +1661,7 @@ class BotApi
             ]);
         }
 
-        return Message::fromResponse($this->call('sendDocument', [
+        return Message::fromResponse($this->call('sendDocument', $this->withEphemeralParams([
             'chat_id' => $chatId,
             'document' => $document,
             'caption' => $caption,
@@ -1596,7 +1672,7 @@ class BotApi
             'protect_content' => (bool) $protectContent,
             'thumbnail' => $thumbnail,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson()
-        ]));
+        ], $receiverUserId, $callbackQueryId)));
     }
 
     /**
@@ -1991,6 +2067,201 @@ class BotApi
         return $this->call('deleteMessage', [
             'chat_id' => $chatId,
             'message_id' => $messageId,
+        ]);
+    }
+
+    /**
+     * Serializes a list of message entities for a request.
+     *
+     * @param MessageEntity[]|array[]|null $entities
+     *
+     * @return string|null
+     */
+    protected function encodeMessageEntities($entities)
+    {
+        if (is_null($entities)) {
+            return null;
+        }
+
+        return json_encode(array_map(
+            /**
+             * @param MessageEntity|array $entity
+             * @return array|string
+             */
+            function ($entity) {
+                return $entity instanceof MessageEntity ? $entity->toJson(true) : $entity;
+            },
+            $entities
+        ));
+    }
+
+    /**
+     * Use this method to edit an ephemeral text message.
+     * Note that it is not guaranteed that the user will receive the message edit event,
+     * especially if they are offline.
+     * On success, True is returned.
+     *
+     * @param int|string $chatId Unique identifier for the target chat or username of the target supergroup in the format @username
+     * @param int $receiverUserId Identifier of the user who received the message
+     * @param int $ephemeralMessageId Identifier of the ephemeral message to edit
+     * @param string $text New text of the message, 1-4096 characters after entity parsing
+     * @param string|null $parseMode Mode for parsing entities in the message text
+     * @param MessageEntity[]|null $entities A list of special entities that appear in message text, which can be specified instead of parse_mode
+     * @param LinkPreviewOptions|null $linkPreviewOptions Link preview generation options for the message
+     * @param InlineKeyboardMarkup|null $replyMarkup
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function editEphemeralMessageText(
+        $chatId,
+        $receiverUserId,
+        $ephemeralMessageId,
+        $text,
+        $parseMode = null,
+        $entities = null,
+        $linkPreviewOptions = null,
+        $replyMarkup = null
+    ) {
+        return $this->call('editEphemeralMessageText', [
+            'chat_id' => $chatId,
+            'receiver_user_id' => $receiverUserId,
+            'ephemeral_message_id' => $ephemeralMessageId,
+            'text' => $text,
+            'parse_mode' => $parseMode,
+            'entities' => $this->encodeMessageEntities($entities),
+            'link_preview_options' => is_null($linkPreviewOptions) ? $linkPreviewOptions : $linkPreviewOptions->toJson(),
+            'reply_markup' => is_null($replyMarkup) ? $replyMarkup : $replyMarkup->toJson(),
+        ]);
+    }
+
+    /**
+     * Use this method to edit the media of an ephemeral message.
+     * Note that it is not guaranteed that the user will receive the message edit event,
+     * especially if they are offline.
+     * On success, True is returned.
+     *
+     * A new file can't be uploaded; use a previously uploaded file via its file_id or specify a URL.
+     *
+     * @param int|string $chatId Unique identifier for the target chat or username of the target supergroup in the format @username
+     * @param int $receiverUserId Identifier of the user who received the message
+     * @param int $ephemeralMessageId Identifier of the ephemeral message to edit
+     * @param InputMedia $media The new media content of the message
+     * @param InlineKeyboardMarkup|null $replyMarkup
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function editEphemeralMessageMedia(
+        $chatId,
+        $receiverUserId,
+        $ephemeralMessageId,
+        InputMedia $media,
+        $replyMarkup = null
+    ) {
+        return $this->call('editEphemeralMessageMedia', [
+            'chat_id' => $chatId,
+            'receiver_user_id' => $receiverUserId,
+            'ephemeral_message_id' => $ephemeralMessageId,
+            'media' => $media->toJson(),
+            'reply_markup' => is_null($replyMarkup) ? $replyMarkup : $replyMarkup->toJson(),
+        ]);
+    }
+
+    /**
+     * Use this method to edit the caption of an ephemeral message.
+     * Note that it is not guaranteed that the user will receive the message edit event,
+     * especially if they are offline.
+     * On success, True is returned.
+     *
+     * @param int|string $chatId Unique identifier for the target chat or username of the target supergroup in the format @username
+     * @param int $receiverUserId Identifier of the user who received the message
+     * @param int $ephemeralMessageId Identifier of the ephemeral message to edit
+     * @param string|null $caption New caption of the message, 0-1024 characters after entities parsing
+     * @param string|null $parseMode Mode for parsing entities in the message caption
+     * @param MessageEntity[]|null $captionEntities A list of special entities that appear in the caption, which can be specified instead of parse_mode
+     * @param InlineKeyboardMarkup|null $replyMarkup
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function editEphemeralMessageCaption(
+        $chatId,
+        $receiverUserId,
+        $ephemeralMessageId,
+        $caption = null,
+        $parseMode = null,
+        $captionEntities = null,
+        $replyMarkup = null
+    ) {
+        return $this->call('editEphemeralMessageCaption', [
+            'chat_id' => $chatId,
+            'receiver_user_id' => $receiverUserId,
+            'ephemeral_message_id' => $ephemeralMessageId,
+            'caption' => $caption,
+            'parse_mode' => $parseMode,
+            'caption_entities' => $this->encodeMessageEntities($captionEntities),
+            'reply_markup' => is_null($replyMarkup) ? $replyMarkup : $replyMarkup->toJson(),
+        ]);
+    }
+
+    /**
+     * Use this method to edit only the reply markup of an ephemeral message.
+     * Note that it is not guaranteed that the user will receive the message edit event,
+     * especially if they are offline.
+     * On success, True is returned.
+     *
+     * @param int|string $chatId Unique identifier for the target chat or username of the target supergroup in the format @username
+     * @param int $receiverUserId Identifier of the user who received the message
+     * @param int $ephemeralMessageId Identifier of the ephemeral message to edit
+     * @param InlineKeyboardMarkup|null $replyMarkup
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function editEphemeralMessageReplyMarkup(
+        $chatId,
+        $receiverUserId,
+        $ephemeralMessageId,
+        $replyMarkup = null
+    ) {
+        return $this->call('editEphemeralMessageReplyMarkup', [
+            'chat_id' => $chatId,
+            'receiver_user_id' => $receiverUserId,
+            'ephemeral_message_id' => $ephemeralMessageId,
+            'reply_markup' => is_null($replyMarkup) ? $replyMarkup : $replyMarkup->toJson(),
+        ]);
+    }
+
+    /**
+     * Use this method to delete an ephemeral message.
+     * Note that it is not guaranteed that the user will receive the message deletion event,
+     * especially if they are offline.
+     * Returns True on success.
+     *
+     * @param int|string $chatId Unique identifier for the target chat or username of the target supergroup in the format @username
+     * @param int $receiverUserId Identifier of the user who received the message
+     * @param int $ephemeralMessageId Identifier of the ephemeral message to delete
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function deleteEphemeralMessage($chatId, $receiverUserId, $ephemeralMessageId)
+    {
+        return $this->call('deleteEphemeralMessage', [
+            'chat_id' => $chatId,
+            'receiver_user_id' => $receiverUserId,
+            'ephemeral_message_id' => $ephemeralMessageId,
         ]);
     }
 
@@ -2616,6 +2887,8 @@ class BotApi
      * @param bool|null $allowSendingWithoutReply
      * @param \CURLFile|\CURLStringFile|string|null $thumbnail
      * @param ReplyParameters|null $replyParameters Description of the message to reply to.
+     * @param int|null $receiverUserId For outgoing ephemeral messages, unique identifier of the user who will receive the message; for group and supergroup chats only.
+     * @param string|null $callbackQueryId For outgoing ephemeral messages, identifier of the callback query which triggered the message if any.
      *
      * @return Message
      * @throws InvalidArgumentException
@@ -2633,7 +2906,9 @@ class BotApi
         $protectContent = null,
         $allowSendingWithoutReply = null,
         $thumbnail = null,
-        $replyParameters = null
+        $replyParameters = null,
+        $receiverUserId = null,
+        $callbackQueryId = null
     ) {
         if (null !== $replyToMessageId || null !== $allowSendingWithoutReply) {
             @trigger_error(
@@ -2648,7 +2923,7 @@ class BotApi
             ]);
         }
 
-        return Message::fromResponse($this->call('sendVideoNote', [
+        return Message::fromResponse($this->call('sendVideoNote', $this->withEphemeralParams([
             'chat_id' => $chatId,
             'video_note' => $videoNote,
             'duration' => $duration,
@@ -2659,7 +2934,7 @@ class BotApi
             'protect_content' => (bool) $protectContent,
             'thumbnail' => $thumbnail,
             'reply_parameters' => is_null($replyParameters) ? $replyParameters : $replyParameters->toJson()
-        ]));
+        ], $receiverUserId, $callbackQueryId)));
     }
 
     /**

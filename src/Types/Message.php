@@ -36,6 +36,8 @@ class Message extends BaseType implements TypeInterface
         'sender_chat' => Chat::class,
         'sender_boost_count' => true,
         'sender_business_bot' => User::class,
+        'receiver_user' => User::class,
+        'ephemeral_message_id' => true,
         'date' => true,
         'business_connection_id' => true,
         'chat' => Chat::class,
@@ -116,7 +118,7 @@ class Message extends BaseType implements TypeInterface
     ];
 
     /**
-     * Unique message identifier inside this chat
+     * Unique message identifier inside this chat; 0 for ephemeral messages
      *
      * @var int|float
      */
@@ -160,6 +162,21 @@ class Message extends BaseType implements TypeInterface
      * @var \TelegramBot\Api\Types\User|null
      */
     protected $senderBusinessBot;
+
+    /**
+     * Optional. For ephemeral messages, the user who received the message
+     *
+     * @var \TelegramBot\Api\Types\User|null
+     */
+    protected $receiverUser;
+
+    /**
+     * Optional. For ephemeral messages, identifier of the ephemeral message inside this chat.
+     * The identifier may be reused for another ephemeral message after the message is deleted or expires.
+     *
+     * @var int|null
+     */
+    protected $ephemeralMessageId;
 
     /**
      * Date the message was sent in Unix time. It is always a positive number, representing a valid date.
@@ -821,6 +838,40 @@ class Message extends BaseType implements TypeInterface
     public function setSenderBusinessBot($senderBusinessBot)
     {
         $this->senderBusinessBot = $senderBusinessBot;
+    }
+
+    /**
+     * @return User|null
+     */
+    public function getReceiverUser()
+    {
+        return $this->receiverUser;
+    }
+
+    /**
+     * @param User|null $receiverUser
+     * @return void
+     */
+    public function setReceiverUser($receiverUser)
+    {
+        $this->receiverUser = $receiverUser;
+    }
+
+    /**
+     * @return int|null
+     */
+    public function getEphemeralMessageId()
+    {
+        return $this->ephemeralMessageId;
+    }
+
+    /**
+     * @param int|null $ephemeralMessageId
+     * @return void
+     */
+    public function setEphemeralMessageId($ephemeralMessageId)
+    {
+        $this->ephemeralMessageId = $ephemeralMessageId;
     }
 
     /**

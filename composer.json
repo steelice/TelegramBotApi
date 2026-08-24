@@ -1,5 +1,5 @@
 {
-    "name": "steelice/TelegramBotApi",
+    "name": "steelice/telegram-bot-api",
     "description": "PHP Wrapper for Telegram Bot API",
     "keywords": [
         "php",

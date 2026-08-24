@@ -23,6 +23,7 @@ class BotCommand extends BaseType implements TypeInterface, CollectionItemInterf
     protected static $map = [
         'command' => true,
         'description' => true,
+        'is_ephemeral' => true,
     ];
 
     /**
@@ -38,6 +39,13 @@ class BotCommand extends BaseType implements TypeInterface, CollectionItemInterf
      * @var string
      */
     protected $description;
+
+    /**
+     * Optional. True, if the command sends an ephemeral message, which can be seen only by the sender of the message and the bot
+     *
+     * @var bool|null
+     */
+    protected $isEphemeral;
 
     /**
      * @return string
@@ -71,5 +79,22 @@ class BotCommand extends BaseType implements TypeInterface, CollectionItemInterf
     public function setDescription($description)
     {
         $this->description = $description;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function getIsEphemeral()
+    {
+        return $this->isEphemeral;
+    }
+
+    /**
+     * @param bool|null $isEphemeral
+     * @return void
+     */
+    public function setIsEphemeral($isEphemeral)
+    {
+        $this->isEphemeral = $isEphemeral;
     }
 }

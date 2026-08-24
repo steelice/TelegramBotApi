@@ -3,6 +3,19 @@
 All Notable changes to `PHP Telegram Bot Api` will be documented in this file
 
 ## 3.0.0 - YYYY-MM-DD
+- Add support for [Ephemeral Messages](https://core.telegram.org/bots/api#ephemeral-messages-and-commands) (Bot API 10.2):
+  - Add `\TelegramBot\Api\Types\BotCommand::$isEphemeral` field
+  - Add `\TelegramBot\Api\Types\Message::$receiverUser` field
+  - Add `\TelegramBot\Api\Types\Message::$ephemeralMessageId` field
+  - Add `\TelegramBot\Api\Types\ReplyParameters::$ephemeralMessageId` field, `$messageId` is no longer required
+    (`\TelegramBot\Api\Types\ReplyParameters::fromResponse` now requires one of `message_id` / `ephemeral_message_id`)
+  - Add `$receiverUserId` and `$callbackQueryId` parameters to `\TelegramBot\Api\BotApi::sendMessage`, `sendAnimation`, `sendAudio`, `sendContact`, `sendDocument`, `sendLocation`, `sendPhoto`, `sendSticker`, `sendVenue`, `sendVideo`, `sendVideoNote` and `sendVoice`
+  - Add `\TelegramBot\Api\BotApi::editEphemeralMessageText` api method
+  - Add `\TelegramBot\Api\BotApi::editEphemeralMessageMedia` api method
+  - Add `\TelegramBot\Api\BotApi::editEphemeralMessageCaption` api method
+  - Add `\TelegramBot\Api\BotApi::editEphemeralMessageReplyMarkup` api method
+  - Add `\TelegramBot\Api\BotApi::deleteEphemeralMessage` api method
+- Fix invalid composer package name (`steelice/TelegramBotApi` -> `steelice/telegram-bot-api`) that made `composer install` fail
 - Add `\TelegramBot\Api\Types\Update::$myChatMember` field
 - Add `\TelegramBot\Api\Types\Update::$chatMember` field
 - Add `\TelegramBot\Api\Types\Update::$chatJoinRequest` field

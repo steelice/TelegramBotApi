@@ -22,7 +22,9 @@ class BotCommandTest extends AbstractTypeTest
 
     public static function getFullResponse()
     {
-        return static::getMinResponse();
+        return static::getMinResponse() + [
+            'is_ephemeral' => true,
+        ];
     }
 
     /**
@@ -33,6 +35,8 @@ class BotCommandTest extends AbstractTypeTest
     {
         $this->assertEquals('start', $item->getCommand());
         $this->assertEquals('This is a start command!', $item->getDescription());
+
+        $this->assertNull($item->getIsEphemeral());
     }
 
     /**
@@ -41,6 +45,26 @@ class BotCommandTest extends AbstractTypeTest
      */
     protected function assertFullItem($item)
     {
-        $this->assertMinItem($item);
+        $this->assertEquals('start', $item->getCommand());
+        $this->assertEquals('This is a start command!', $item->getDescription());
+
+        $this->assertTrue($item->getIsEphemeral());
+    }
+
+    public function testIsEphemeralIsOmittedWhenNotSet()
+    {
+        $item = static::createMinInstance();
+
+        $this->assertSame('{"command":"start","description":"This is a start command!"}', $item->toJson());
+    }
+
+    public function testIsEphemeralIsSerialized()
+    {
+        $item = static::createFullInstance();
+
+        $this->assertSame(
+            '{"command":"start","description":"This is a start command!","is_ephemeral":true}',
+            $item->toJson()
+        );
     }
 }

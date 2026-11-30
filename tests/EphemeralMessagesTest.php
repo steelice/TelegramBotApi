@@ -5,6 +5,7 @@ namespace TelegramBot\Api\Test;
 use PHPUnit\Framework\TestCase;
 use TelegramBot\Api\BotApi;
 use TelegramBot\Api\Http\HttpClientInterface;
+use TelegramBot\Api\Types\EphemeralMessageParameters;
 use TelegramBot\Api\Types\Inline\InlineKeyboardMarkup;
 use TelegramBot\Api\Types\InputMedia\InputMediaPhoto;
 use TelegramBot\Api\Types\Message;
@@ -52,8 +53,10 @@ class EphemeralMessagesTest extends TestCase
         );
 
         $this->assertEndpoint('sendMessage');
-        $this->assertSame(self::RECEIVER_USER_ID, $this->requestData['receiver_user_id']);
-        $this->assertSame('callback-query-id', $this->requestData['callback_query_id']);
+        $this->assertSame(
+            '{"receiver_user_id":777,"callback_query_id":"callback-query-id"}',
+            $this->requestData['ephemeral_message_parameters']
+        );
     }
 
     public function testSendMessageOmitsEphemeralParametersWhenNotSet()
@@ -63,8 +66,7 @@ class EphemeralMessagesTest extends TestCase
         $botApi->sendMessage(self::CHAT_ID, 'a regular message');
 
         $this->assertEndpoint('sendMessage');
-        $this->assertArrayNotHasKey('receiver_user_id', $this->requestData);
-        $this->assertArrayNotHasKey('callback_query_id', $this->requestData);
+        $this->assertArrayNotHasKey('ephemeral_message_parameters', $this->requestData);
     }
 
     /**
@@ -85,8 +87,10 @@ class EphemeralMessagesTest extends TestCase
         $botApi->$method(...$arguments);
 
         $this->assertEndpoint($method);
-        $this->assertSame(self::RECEIVER_USER_ID, $this->requestData['receiver_user_id']);
-        $this->assertSame('callback-query-id', $this->requestData['callback_query_id']);
+        $this->assertSame(
+            '{"receiver_user_id":777,"callback_query_id":"callback-query-id"}',
+            $this->requestData['ephemeral_message_parameters']
+        );
     }
 
     public function sendMethodProvider()
@@ -131,8 +135,33 @@ class EphemeralMessagesTest extends TestCase
         );
 
         $this->assertSame('{"ephemeral_message_id":55}', $this->requestData['reply_parameters']);
-        $this->assertSame(self::RECEIVER_USER_ID, $this->requestData['receiver_user_id']);
-        $this->assertArrayNotHasKey('callback_query_id', $this->requestData);
+        $this->assertSame('{"receiver_user_id":777}', $this->requestData['ephemeral_message_parameters']);
+    }
+
+    public function testSendMessageAcceptsEphemeralMessageParametersObject()
+    {
+        $botApi = $this->createBotApi($this->messageResponse());
+
+        $botApi->sendMessage(
+            self::CHAT_ID,
+            'in place of the original message',
+            null,
+            false,
+            null,
+            null,
+            false,
+            null,
+            null,
+            null,
+            null,
+            null,
+            new EphemeralMessageParameters(self::RECEIVER_USER_ID, 'callback-query-id', true)
+        );
+
+        $this->assertSame(
+            '{"receiver_user_id":777,"callback_query_id":"callback-query-id","replace_callback_query_message":true}',
+            $this->requestData['ephemeral_message_parameters']
+        );
     }
 
     public function testSendMessageReturnsEphemeralMessage()

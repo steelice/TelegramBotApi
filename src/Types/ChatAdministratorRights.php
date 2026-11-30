@@ -47,6 +47,7 @@ class ChatAdministratorRights extends BaseType implements TypeInterface
         'can_edit_messages' => true,
         'can_pin_messages' => true,
         'can_manage_topics' => true,
+        'can_send_welcome_messages' => true,
     ];
 
     /**
@@ -153,6 +154,13 @@ class ChatAdministratorRights extends BaseType implements TypeInterface
      * @var bool|null
      */
     protected $canManageTopics;
+
+    /**
+     * Optional. True, if the administrator can send welcome messages on behalf of the bot
+     *
+     * @var bool|null
+     */
+    protected $canSendWelcomeMessages;
 
     /**
      * @return bool
@@ -407,5 +415,22 @@ class ChatAdministratorRights extends BaseType implements TypeInterface
     public function setCanManageTopics($canManageTopics)
     {
         $this->canManageTopics = $canManageTopics;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function canSendWelcomeMessages()
+    {
+        return $this->canSendWelcomeMessages;
+    }
+
+    /**
+     * @param bool|null $canSendWelcomeMessages
+     * @return void
+     */
+    public function setCanSendWelcomeMessages($canSendWelcomeMessages)
+    {
+        $this->canSendWelcomeMessages = $canSendWelcomeMessages;
     }
 }

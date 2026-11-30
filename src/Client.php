@@ -127,6 +127,20 @@ class Client
     }
 
     /**
+     * Use this method to handle a user stopping the generation of a message streamed with
+     * sendMessageDraft() or sendRichMessageDraft().
+     *
+     * @return self
+     */
+    public function stoppedMessageGeneration(Closure $action)
+    {
+        return $this->on(
+            self::getStoppedMessageGenerationEvent($action),
+            self::getStoppedMessageGenerationChecker()
+        );
+    }
+
+    /**
      * Use this method to add an event.
      * If second closure will return true (or if you are passed null instead of closure), first one will be executed.
      *
@@ -351,6 +365,26 @@ class Client
     }
 
     /**
+     * Returns event function to handling the message generation stop.
+     *
+     * @param \Closure $action
+     *
+     * @return \Closure
+     */
+    protected static function getStoppedMessageGenerationEvent(Closure $action)
+    {
+        return function (Update $update) use ($action) {
+            if (!$update->getStoppedMessageGeneration()) {
+                return true;
+            }
+
+            $reflectionAction = new ReflectionFunction($action);
+            $reflectionAction->invokeArgs([$update->getStoppedMessageGeneration()]);
+            return false;
+        };
+    }
+
+    /**
      * Returns check function to handling the command.
      *
      * @param string $name
@@ -468,6 +502,18 @@ class Client
     {
         return function (Update $update) {
             return !is_null($update->getPreCheckoutQuery());
+        };
+    }
+
+    /**
+     * Returns check function to handling the message generation stop.
+     *
+     * @return \Closure
+     */
+    protected static function getStoppedMessageGenerationChecker()
+    {
+        return function (Update $update) {
+            return !is_null($update->getStoppedMessageGeneration());
         };
     }
 

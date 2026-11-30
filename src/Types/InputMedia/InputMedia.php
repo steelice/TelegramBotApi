@@ -22,7 +22,7 @@ class InputMedia extends BaseType implements TypeInterface, CollectionItemInterf
      * Factory method to create an instance of the appropriate InputMedia subclass based on the type.
      *
      * @param array $data
-     * @return InputMediaAnimation|InputMediaDocument|InputMediaAudio|InputMediaPhoto|InputMediaVideo
+     * @return InputMediaAnimation|InputMediaDocument|InputMediaAudio|InputMediaPhoto|InputMediaVideo|InputMediaVoiceNote
      * @throws InvalidArgumentException
      */
     public static function fromResponse($data)
@@ -41,6 +41,8 @@ class InputMedia extends BaseType implements TypeInterface, CollectionItemInterf
                 return InputMediaPhoto::fromResponse($data);
             case 'video':
                 return InputMediaVideo::fromResponse($data);
+            case 'voice_note':
+                return InputMediaVoiceNote::fromResponse($data);
             default:
                 throw new InvalidArgumentException('Unknown media type: ' . $data['type']);
         }

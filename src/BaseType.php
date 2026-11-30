@@ -50,17 +50,24 @@ abstract class BaseType
     public function map($data)
     {
         foreach (static::$map as $key => $item) {
-            if (isset($data[$key]) && (!is_array($data[$key]) || !empty($data[$key]))) {
-                $method = 'set' . self::toCamelCase($key);
-//                if (!method_exists($this, $method)) {
-//                    continue;
-//                }
-                if ($item === true) {
-                    $this->$method($data[$key]);
-                } else {
-                    $this->$method($item::fromResponse($data[$key]));
-                }
+            if (!isset($data[$key])) {
+                continue;
             }
+
+            $method = 'set' . self::toCamelCase($key);
+
+            if ($item === true) {
+                if (is_array($data[$key]) && empty($data[$key])) {
+                    continue;
+                }
+
+                $this->$method($data[$key]);
+                continue;
+            }
+
+            // An empty JSON object is decoded to an empty array, so it must not be skipped here:
+            // service messages and marker types such as ForumTopicClosed or DisabledButton carry no data at all.
+            $this->$method($item::fromResponse($data[$key]));
         }
     }
 

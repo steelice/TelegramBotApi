@@ -3,13 +3,54 @@
 All Notable changes to `PHP Telegram Bot Api` will be documented in this file
 
 ## 3.0.0 - YYYY-MM-DD
+- Add support for [Rich Messages](https://core.telegram.org/bots/api#rich-messages) (Bot API 10.1 - 10.3):
+  - Add `\TelegramBot\Api\BotApi::sendRichMessage` api method
+  - Add `\TelegramBot\Api\BotApi::sendRichMessageDraft` api method
+  - Add the `\TelegramBot\Api\Types\Rich` namespace with `RichMessage`, `RichText`, `RichBlock`,
+    `RichMessageButton`, `RichBlockCaption`, `RichBlockTableCell`, `RichBlockListItem` and every
+    `RichText*` / `RichBlock*` entity, including the Bot API 10.3 additions `RichTextButton`,
+    `RichBlockButtons`, `RichBlockDocument` and `RichBlockExpandableBlockQuotation`
+  - Add `InputRichMessage`, `InputRichMessageMedia`, `InputRichBlock`, `InputRichBlockListItem` and every
+    `InputRichBlock*` block, including the Bot API 10.3 additions `InputRichBlockButtons`,
+    `InputRichBlockDocument` and `InputRichBlockExpandableBlockQuotation`
+  - Add `\TelegramBot\Api\Types\Rich\RichBlockTable::$isCompact` and `InputRichBlockTable::$isCompact` fields
+  - Add `\TelegramBot\Api\Types\Message::$richMessage` field
+  - Add `$richMessage` parameter to `\TelegramBot\Api\BotApi::editMessageText` and `editEphemeralMessageText`
+    (`$text` is no longer required in either method)
+  - Add `\TelegramBot\Api\Types\Inline\InputMessageContent\Rich` to send a rich message as an inline query result
+  - Add `\TelegramBot\Api\Types\InputMedia\InputMediaVoiceNote`
+- Update the ephemeral message parameters to Bot API 10.3:
+  - Add `\TelegramBot\Api\Types\EphemeralMessageParameters` with the new `$replaceCallbackQueryMessage` field
+  - **BC break:** every sending method now sends a single `ephemeral_message_parameters` object instead of the
+    `receiver_user_id` / `callback_query_id` pair. The `$receiverUserId` parameter was renamed to
+    `$ephemeralMessageParameters` and accepts either an `EphemeralMessageParameters` object or, as a shorthand,
+    the receiver identifier as before.
+  - Add `$showCaptionAboveMedia` parameter to `\TelegramBot\Api\BotApi::editEphemeralMessageCaption`
+  - Add `$attachments` parameter to `\TelegramBot\Api\BotApi::editEphemeralMessageMedia`, which now supports
+    uploading new files
+- Add the remaining Bot API 10.3 changes:
+  - Add `\TelegramBot\Api\Types\DisabledButton` and `\TelegramBot\Api\Types\Inline\InlineKeyboardButton::$disabled` field
+  - Add `\TelegramBot\Api\Types\Inline\InlineKeyboardMarkup::$forceReply` and `\TelegramBot\Api\Types\ReplyKeyboardMarkup::$forceReply` fields
+  - Add `\TelegramBot\Api\Types\ChatAdministratorRights::$canSendWelcomeMessages` and `\TelegramBot\Api\Types\ChatMemberAdministrator::$canSendWelcomeMessages` fields
+  - Add `$canSendWelcomeMessages` parameter to `\TelegramBot\Api\BotApi::promoteChatMember`
+  - Add `\TelegramBot\Api\Types\MessageGenerationStopped`, the `\TelegramBot\Api\Types\Update::$stoppedMessageGeneration`
+    field and the `\TelegramBot\Api\Client::stoppedMessageGeneration` handler
+  - Add `\TelegramBot\Api\Types\Community`, `\TelegramBot\Api\Types\CommunityChatJoined` and the
+    `\TelegramBot\Api\Types\Message::$communityChatJoined` field (plus `$communityChatAdded` / `$communityChatRemoved` from Bot API 10.2)
+  - Add `\TelegramBot\Api\Types\UniqueGiftInfo::$text`, `$entities` and `$isPrivate` fields
+- Fix `\TelegramBot\Api\BaseType::map` dropping fields sent as an empty JSON object, which made every marker type
+  (`ForumTopicClosed`, `GeneralForumTopicHidden`, `DisabledButton`, ...) decode to `null`
+- Fix `\TelegramBot\Api\BotApi::editMessageText` never sending the `$linkPreviewOptions` it was given
+- Fix `\TelegramBot\Api\Types\Sticker::$premiumAnimation` decoding to a raw array instead of a `File`
+- Add `\TelegramBot\Api\Types\Sticker::$thumbnail` field (`$thumb` is deprecated since Bot API 6.6)
+- Fix `\TelegramBot\Api\Types\InputMedia\InputMediaPhoto` not setting its `type` when built by hand
 - Add support for [Ephemeral Messages](https://core.telegram.org/bots/api#ephemeral-messages-and-commands) (Bot API 10.2):
   - Add `\TelegramBot\Api\Types\BotCommand::$isEphemeral` field
   - Add `\TelegramBot\Api\Types\Message::$receiverUser` field
   - Add `\TelegramBot\Api\Types\Message::$ephemeralMessageId` field
   - Add `\TelegramBot\Api\Types\ReplyParameters::$ephemeralMessageId` field, `$messageId` is no longer required
     (`\TelegramBot\Api\Types\ReplyParameters::fromResponse` now requires one of `message_id` / `ephemeral_message_id`)
-  - Add `$receiverUserId` and `$callbackQueryId` parameters to `\TelegramBot\Api\BotApi::sendMessage`, `sendAnimation`, `sendAudio`, `sendContact`, `sendDocument`, `sendLocation`, `sendPhoto`, `sendSticker`, `sendVenue`, `sendVideo`, `sendVideoNote` and `sendVoice`
+  - Add `$ephemeralMessageParameters` and `$callbackQueryId` parameters to `\TelegramBot\Api\BotApi::sendMessage`, `sendAnimation`, `sendAudio`, `sendContact`, `sendDocument`, `sendLocation`, `sendPhoto`, `sendSticker`, `sendVenue`, `sendVideo`, `sendVideoNote` and `sendVoice`
   - Add `\TelegramBot\Api\BotApi::editEphemeralMessageText` api method
   - Add `\TelegramBot\Api\BotApi::editEphemeralMessageMedia` api method
   - Add `\TelegramBot\Api\BotApi::editEphemeralMessageCaption` api method

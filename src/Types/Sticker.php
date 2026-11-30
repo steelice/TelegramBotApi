@@ -39,10 +39,11 @@ class Sticker extends BaseType implements TypeInterface
         'width' => true,
         'height' => true,
         'thumb' => PhotoSize::class,
+        'thumbnail' => PhotoSize::class,
         'file_size' => true,
         'type' => true,
         'file_unique_id' => true,
-        'premium_animation' => true,
+        'premium_animation' => File::class,
         'is_animated' => true,
         'is_video' => true,
         'emoji' => true,
@@ -78,6 +79,13 @@ class Sticker extends BaseType implements TypeInterface
      * @var PhotoSize
      */
     protected $thumb;
+
+    /**
+     * Optional. Sticker thumbnail in the .WEBP or .JPG format
+     *
+     * @var PhotoSize|null
+     */
+    protected $thumbnail;
 
     /**
      * Optional. File size
@@ -213,6 +221,8 @@ class Sticker extends BaseType implements TypeInterface
     }
 
     /**
+     * @deprecated the field has been renamed to thumbnail in Bot API 6.6, use getThumbnail() instead
+     *
      * @return PhotoSize
      */
     public function getThumb()
@@ -221,11 +231,30 @@ class Sticker extends BaseType implements TypeInterface
     }
 
     /**
+     * @deprecated the field has been renamed to thumbnail in Bot API 6.6, use setThumbnail() instead
+     *
      * @param PhotoSize $thumb
      */
     public function setThumb(PhotoSize $thumb)
     {
         $this->thumb = $thumb;
+    }
+
+    /**
+     * @return PhotoSize|null
+     */
+    public function getThumbnail()
+    {
+        return $this->thumbnail;
+    }
+
+    /**
+     * @param PhotoSize $thumbnail
+     * @return void
+     */
+    public function setThumbnail(PhotoSize $thumbnail)
+    {
+        $this->thumbnail = $thumbnail;
     }
 
     /**
@@ -291,7 +320,7 @@ class Sticker extends BaseType implements TypeInterface
     }
 
     /**
-     * @param File|array $premiumAnimation
+     * @param File $premiumAnimation
      */
     public function setPremiumAnimation($premiumAnimation)
     {

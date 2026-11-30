@@ -8,6 +8,7 @@ use TelegramBot\Api\TypeInterface;
 use TelegramBot\Api\Types\Inline\InlineKeyboardMarkup;
 use TelegramBot\Api\Types\Payments\Invoice;
 use TelegramBot\Api\Types\Payments\SuccessfulPayment;
+use TelegramBot\Api\Types\Rich\RichMessage;
 
 /**
  * Class Message
@@ -56,6 +57,7 @@ class Message extends BaseType implements TypeInterface
         'author_signature' => true,
         'text' => true,
         'entities' => ArrayOfMessageEntity::class,
+        'rich_message' => RichMessage::class,
         'link_preview_options' => LinkPreviewOptions::class,
         'effect_id' => true,
         'animation' => Animation::class,
@@ -113,6 +115,9 @@ class Message extends BaseType implements TypeInterface
         'video_chat_started' => VideoChatStarted::class,
         'video_chat_ended' => VideoChatEnded::class,
         'video_chat_participants_invited' => VideoChatParticipantsInvited::class,
+        'community_chat_added' => CommunityChatAdded::class,
+        'community_chat_joined' => CommunityChatJoined::class,
+        'community_chat_removed' => CommunityChatRemoved::class,
         'web_app_data' => WebAppData::class,
         'reply_markup' => InlineKeyboardMarkup::class,
     ];
@@ -307,6 +312,34 @@ class Message extends BaseType implements TypeInterface
      * @var MessageEntity[]|null
      */
     protected $entities;
+
+    /**
+     * Optional. For rich messages, the content of the message
+     *
+     * @var RichMessage|null
+     */
+    protected $richMessage;
+
+    /**
+     * Optional. Service message: a chat or a bot was added to a community
+     *
+     * @var CommunityChatAdded|null
+     */
+    protected $communityChatAdded;
+
+    /**
+     * Optional. Service message: a chat was joined by a user from a community
+     *
+     * @var CommunityChatJoined|null
+     */
+    protected $communityChatJoined;
+
+    /**
+     * Optional. Service message: a chat or a bot was removed from a community
+     *
+     * @var CommunityChatRemoved|null
+     */
+    protected $communityChatRemoved;
 
     /**
      * Optional. Options used for link preview generation for the message, if it is a text message and link preview options were changed
@@ -1170,6 +1203,74 @@ class Message extends BaseType implements TypeInterface
     public function setEntities($entities)
     {
         $this->entities = $entities;
+    }
+
+    /**
+     * @return RichMessage|null
+     */
+    public function getRichMessage()
+    {
+        return $this->richMessage;
+    }
+
+    /**
+     * @param RichMessage|null $richMessage
+     * @return void
+     */
+    public function setRichMessage($richMessage)
+    {
+        $this->richMessage = $richMessage;
+    }
+
+    /**
+     * @return CommunityChatAdded|null
+     */
+    public function getCommunityChatAdded()
+    {
+        return $this->communityChatAdded;
+    }
+
+    /**
+     * @param CommunityChatAdded|null $communityChatAdded
+     * @return void
+     */
+    public function setCommunityChatAdded($communityChatAdded)
+    {
+        $this->communityChatAdded = $communityChatAdded;
+    }
+
+    /**
+     * @return CommunityChatJoined|null
+     */
+    public function getCommunityChatJoined()
+    {
+        return $this->communityChatJoined;
+    }
+
+    /**
+     * @param CommunityChatJoined|null $communityChatJoined
+     * @return void
+     */
+    public function setCommunityChatJoined($communityChatJoined)
+    {
+        $this->communityChatJoined = $communityChatJoined;
+    }
+
+    /**
+     * @return CommunityChatRemoved|null
+     */
+    public function getCommunityChatRemoved()
+    {
+        return $this->communityChatRemoved;
+    }
+
+    /**
+     * @param CommunityChatRemoved|null $communityChatRemoved
+     * @return void
+     */
+    public function setCommunityChatRemoved($communityChatRemoved)
+    {
+        $this->communityChatRemoved = $communityChatRemoved;
     }
 
     /**

@@ -6,6 +6,7 @@ use TelegramBot\Api\BaseType;
 use TelegramBot\Api\TypeInterface;
 use TelegramBot\Api\Types\CallbackGame;
 use TelegramBot\Api\Types\CopyTextButton;
+use TelegramBot\Api\Types\DisabledButton;
 use TelegramBot\Api\Types\LoginUrl;
 use TelegramBot\Api\Types\WebAppInfo;
 
@@ -43,6 +44,7 @@ class InlineKeyboardButton extends BaseType implements TypeInterface
         'copy_text' => CopyTextButton::class,
         'callback_game' => CallbackGame::class,
         'pay' => true,
+        'disabled' => DisabledButton::class,
     ];
 
     /**
@@ -135,6 +137,13 @@ class InlineKeyboardButton extends BaseType implements TypeInterface
      * @var bool|null
      */
     protected $pay;
+
+    /**
+     * Optional. If set, then the button is disabled and does nothing
+     *
+     * @var DisabledButton|null
+     */
+    protected $disabled;
 
     /**
      * @return string
@@ -355,5 +364,22 @@ class InlineKeyboardButton extends BaseType implements TypeInterface
     public function setPay($pay)
     {
         $this->pay = $pay;
+    }
+
+    /**
+     * @return DisabledButton|null
+     */
+    public function getDisabled()
+    {
+        return $this->disabled;
+    }
+
+    /**
+     * @param DisabledButton|null $disabled
+     * @return void
+     */
+    public function setDisabled($disabled)
+    {
+        $this->disabled = $disabled;
     }
 }

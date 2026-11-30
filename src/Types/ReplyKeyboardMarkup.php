@@ -31,6 +31,7 @@ class ReplyKeyboardMarkup extends BaseType
         'selective' => true,
         'is_persistent' => true,
         'input_field_placeholder' => true,
+        'force_reply' => true,
     ];
 
     /**
@@ -83,14 +84,22 @@ class ReplyKeyboardMarkup extends BaseType
     protected $inputFieldPlaceholder;
 
     /**
+     * Optional. Pass True to force a reply from the user
+     *
+     * @var bool|null
+     */
+    protected $forceReply;
+
+    /**
      * @param array $keyboard
      * @param bool|null $oneTimeKeyboard
      * @param bool|null $resizeKeyboard
      * @param bool|null $selective
      * @param bool|null $isPersistent
      * @param string|null $inputFieldPlaceholder
+     * @param bool|null $forceReply
      */
-    public function __construct($keyboard = [], $oneTimeKeyboard = null, $resizeKeyboard = null, $selective = null, $isPersistent = null, $inputFieldPlaceholder = null)
+    public function __construct($keyboard = [], $oneTimeKeyboard = null, $resizeKeyboard = null, $selective = null, $isPersistent = null, $inputFieldPlaceholder = null, $forceReply = null)
     {
         $this->keyboard = $keyboard;
         $this->oneTimeKeyboard = $oneTimeKeyboard;
@@ -98,6 +107,7 @@ class ReplyKeyboardMarkup extends BaseType
         $this->selective = $selective;
         $this->isPersistent = $isPersistent;
         $this->inputFieldPlaceholder = $inputFieldPlaceholder;
+        $this->forceReply = $forceReply;
     }
 
     /**
@@ -200,5 +210,22 @@ class ReplyKeyboardMarkup extends BaseType
     public function setInputFieldPlaceholder($inputFieldPlaceholder)
     {
         $this->inputFieldPlaceholder = $inputFieldPlaceholder;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function getForceReply()
+    {
+        return $this->forceReply;
+    }
+
+    /**
+     * @param bool|null $forceReply
+     * @return void
+     */
+    public function setForceReply($forceReply)
+    {
+        $this->forceReply = $forceReply;
     }
 }

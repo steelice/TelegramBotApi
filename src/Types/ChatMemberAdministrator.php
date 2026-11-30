@@ -35,6 +35,7 @@ class ChatMemberAdministrator extends ChatMember
         'can_edit_messages' => true,
         'can_pin_messages' => true,
         'can_manage_topics' => true,
+        'can_send_welcome_messages' => true,
         'custom_title' => true,
     ];
 
@@ -149,6 +150,13 @@ class ChatMemberAdministrator extends ChatMember
      * @var bool|null
      */
     protected $canManageTopics;
+
+    /**
+     * Optional. True, if the administrator can send welcome messages on behalf of the bot
+     *
+     * @var bool|null
+     */
+    protected $canSendWelcomeMessages;
 
     /**
      * Optional. Custom title for this user
@@ -437,6 +445,23 @@ class ChatMemberAdministrator extends ChatMember
     public function setCanManageTopics($canManageTopics)
     {
         $this->canManageTopics = $canManageTopics;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function canSendWelcomeMessages()
+    {
+        return $this->canSendWelcomeMessages;
+    }
+
+    /**
+     * @param bool|null $canSendWelcomeMessages
+     * @return void
+     */
+    public function setCanSendWelcomeMessages($canSendWelcomeMessages)
+    {
+        $this->canSendWelcomeMessages = $canSendWelcomeMessages;
     }
 
     /**

@@ -57,6 +57,62 @@ $keyboard = new \TelegramBot\Api\Types\Inline\InlineKeyboardMarkup(
         
 $bot->sendMessage($chatId, $messageText, null, false, null, $keyboard);
 ```
+#### Send a rich message
+Rich messages (Bot API 10.1+) are built from blocks, or from HTML / Markdown content:
+```php
+$bot = new \TelegramBot\Api\BotApi('YOUR_BOT_API_TOKEN');
+
+$richMessage = \TelegramBot\Api\Types\Rich\InputRichMessage::fromBlocks([
+    new \TelegramBot\Api\Types\Rich\InputRichBlockSectionHeading('Release notes', 1),
+    new \TelegramBot\Api\Types\Rich\InputRichBlockParagraph([
+        'Bot API ',
+        new \TelegramBot\Api\Types\Rich\RichTextBold('10.3'),
+        ' is out — see the ',
+        new \TelegramBot\Api\Types\Rich\RichTextUrl('changelog', 'https://core.telegram.org/bots/api-changelog'),
+        '.',
+    ]),
+    new \TelegramBot\Api\Types\Rich\InputRichBlockButtons([
+        new \TelegramBot\Api\Types\Rich\RichMessageButton('Read more', 'primary', 'https://core.telegram.org/bots/api'),
+    ]),
+]);
+
+$bot->sendRichMessage($chatId, $richMessage);
+```
+```php
+$bot->sendRichMessage($chatId, \TelegramBot\Api\Types\Rich\InputRichMessage::fromMarkdown(
+    "# Release notes\n\nBot API **10.3** is out."
+));
+```
+A block may carry media. Reference a new file with `attach://<name>` and pass the handle in `$attachments`:
+```php
+$photo = new \TelegramBot\Api\Types\InputMedia\InputMediaPhoto();
+$photo->setMedia('attach://cover');
+
+$richMessage = \TelegramBot\Api\Types\Rich\InputRichMessage::fromBlocks([
+    new \TelegramBot\Api\Types\Rich\InputRichBlockPhoto(
+        $photo,
+        new \TelegramBot\Api\Types\Rich\RichBlockCaption('The cover')
+    ),
+]);
+
+$bot->sendRichMessage($chatId, $richMessage, attachments: ['cover' => new \CURLFile('cover.jpg')]);
+```
+While a reply is being generated, stream it with `sendRichMessageDraft()` and send the final message with
+`sendRichMessage()` once it is complete:
+```php
+// $canStop = true adds a "stop" button to the draft
+$bot->sendRichMessageDraft($chatId, $draftId, $partialRichMessage, null, true);
+```
+`\TelegramBot\Api\Client` reports a press of that button:
+```php
+$client = new \TelegramBot\Api\Client('YOUR_BOT_API_TOKEN');
+
+$client->stoppedMessageGeneration(function (\TelegramBot\Api\Types\MessageGenerationStopped $stopped) {
+    // stop generating the message identified by $stopped->getDraftId()
+});
+```
+An incoming rich message is available on `\TelegramBot\Api\Types\Message::getRichMessage()`.
+
 #### Send media group
 ```php
 $bot = new \TelegramBot\Api\BotApi('YOUR_BOT_API_TOKEN');

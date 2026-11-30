@@ -20,6 +20,7 @@ class InlineKeyboardMarkup extends BaseType
      */
     protected static $map = [
         'inline_keyboard' => true,
+        'force_reply' => true,
     ];
 
     /**
@@ -31,11 +32,20 @@ class InlineKeyboardMarkup extends BaseType
     protected $inlineKeyboard;
 
     /**
-     * @param array $inlineKeyboard
+     * Optional. Pass True to force a reply from the user
+     *
+     * @var bool|null
      */
-    public function __construct($inlineKeyboard = [])
+    protected $forceReply;
+
+    /**
+     * @param array $inlineKeyboard
+     * @param bool|null $forceReply
+     */
+    public function __construct($inlineKeyboard = [], $forceReply = null)
     {
         $this->inlineKeyboard = $inlineKeyboard;
+        $this->forceReply = $forceReply;
     }
 
     /**
@@ -54,5 +64,23 @@ class InlineKeyboardMarkup extends BaseType
     public function setInlineKeyboard($inlineKeyboard)
     {
         $this->inlineKeyboard = $inlineKeyboard;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function getForceReply()
+    {
+        return $this->forceReply;
+    }
+
+    /**
+     * @param bool|null $forceReply
+     *
+     * @return void
+     */
+    public function setForceReply($forceReply)
+    {
+        $this->forceReply = $forceReply;
     }
 }

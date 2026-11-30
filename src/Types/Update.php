@@ -50,6 +50,7 @@ class Update extends BaseType implements TypeInterface
         'message_reaction_count' => MessageReactionCountUpdated::class,
         'chat_boost' => ChatBoostUpdated::class,
         'chat_boost_removed' => ChatBoostRemoved::class,
+        'stopped_message_generation' => MessageGenerationStopped::class,
         'new_chat_photo' => true,
     ];
 
@@ -198,6 +199,13 @@ class Update extends BaseType implements TypeInterface
      * @var ChatBoostRemoved|null
      */
     protected $chatBoostRemoved;
+
+    /**
+     * Optional. A user stopped the generation of a message streamed with sendMessageDraft or sendRichMessageDraft
+     *
+     * @var MessageGenerationStopped|null
+     */
+    protected $stoppedMessageGeneration;
 
     protected ?array $newChatPhoto = null;
 
@@ -544,6 +552,22 @@ class Update extends BaseType implements TypeInterface
         $this->chatBoostRemoved = $chatBoostRemoved;
     }
 
+    /**
+     * @return MessageGenerationStopped|null
+     */
+    public function getStoppedMessageGeneration()
+    {
+        return $this->stoppedMessageGeneration;
+    }
+
+    /**
+     * @param MessageGenerationStopped|null $stoppedMessageGeneration
+     * @return void
+     */
+    public function setStoppedMessageGeneration($stoppedMessageGeneration)
+    {
+        $this->stoppedMessageGeneration = $stoppedMessageGeneration;
+    }
 
     public function getNewChatPhoto(): ?array
     {

@@ -211,10 +211,12 @@ class EphemeralMessagesTest extends TestCase
 
         $botApi->editEphemeralMessageText(self::CHAT_ID, self::RECEIVER_USER_ID, self::EPHEMERAL_MESSAGE_ID, 'new text');
 
-        $this->assertNull($this->requestData['parse_mode']);
-        $this->assertNull($this->requestData['entities']);
-        $this->assertNull($this->requestData['link_preview_options']);
-        $this->assertNull($this->requestData['reply_markup']);
+        $this->assertSame('new text', $this->requestData['text']);
+        // Unset parameters must not be sent at all: curl would send them as empty strings, and Telegram rejects
+        // an empty rich_message
+        foreach (['parse_mode', 'entities', 'rich_message', 'link_preview_options', 'reply_markup'] as $parameter) {
+            $this->assertArrayNotHasKey($parameter, $this->requestData);
+        }
     }
 
     public function testEditEphemeralMessageMedia()

@@ -7,6 +7,8 @@ use TelegramBot\Api\InvalidArgumentException;
 abstract class ArrayOfReactionType
 {
     /**
+     * Decodes every reaction, including a kind this library does not know yet (it decodes to ReactionType).
+     *
      * @param array $data
      * @return ReactionType[]
      * @throws InvalidArgumentException
@@ -15,12 +17,7 @@ abstract class ArrayOfReactionType
     {
         $arrayOfReactionTypes = [];
         foreach ($data as $reactionTypeData) {
-            // Depending on the type of reaction, create an appropriate object
-            if ($reactionTypeData['type'] === 'emoji') {
-                $arrayOfReactionTypes[] = ReactionTypeEmoji::fromResponse($reactionTypeData);
-            } elseif ($reactionTypeData['type'] === 'custom_emoji') {
-                $arrayOfReactionTypes[] = ReactionTypeCustomEmoji::fromResponse($reactionTypeData);
-            }
+            $arrayOfReactionTypes[] = ReactionType::fromResponse($reactionTypeData);
         }
 
         return $arrayOfReactionTypes;

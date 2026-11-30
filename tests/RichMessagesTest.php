@@ -242,7 +242,7 @@ class RichMessagesTest extends TestCase
 
         $this->assertTrue($result);
         $this->assertEndpoint('editEphemeralMessageText');
-        $this->assertNull($this->requestData['text']);
+        $this->assertArrayNotHasKey('text', $this->requestData);
         $this->assertSame(
             '{"blocks":[{"type":"paragraph","text":"edited"}]}',
             $this->requestData['rich_message']

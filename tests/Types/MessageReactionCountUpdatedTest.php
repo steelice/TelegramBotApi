@@ -4,6 +4,9 @@ namespace TelegramBot\Api\Test\Types;
 
 use TelegramBot\Api\Test\AbstractTypeTest;
 use TelegramBot\Api\Types\MessageReactionCountUpdated;
+use TelegramBot\Api\Types\ReactionCount;
+use TelegramBot\Api\Types\ReactionTypeEmoji;
+use TelegramBot\Api\Types\ReactionTypePaid;
 
 class MessageReactionCountUpdatedTest extends AbstractTypeTest
 {
@@ -19,7 +22,7 @@ class MessageReactionCountUpdatedTest extends AbstractTypeTest
             'message_id' => 1,
             'date' => 1682343644,
             'reactions' => [
-                ReactionTypeEmojiTest::getMinResponse()
+                ['type' => ReactionTypeEmojiTest::getMinResponse(), 'total_count' => 3],
             ]
         ];
     }
@@ -31,7 +34,8 @@ class MessageReactionCountUpdatedTest extends AbstractTypeTest
             'message_id' => 1,
             'date' => 1682343644,
             'reactions' => [
-                ReactionTypeEmojiTest::getFullResponse()
+                ['type' => ReactionTypeEmojiTest::getFullResponse(), 'total_count' => 3],
+                ['type' => ['type' => 'paid'], 'total_count' => 1],
             ]
         ];
     }
@@ -41,7 +45,8 @@ class MessageReactionCountUpdatedTest extends AbstractTypeTest
         $this->assertEquals(ChatTest::createMinInstance(), $item->getChat());
         $this->assertEquals(1, $item->getMessageId());
         $this->assertEquals(1682343644, $item->getDate());
-        $this->assertEquals([ReactionTypeEmojiTest::createMinInstance()], $item->getReactions());
+        $this->assertReactionCount($item->getReactions()[0], ReactionTypeEmoji::class, 3);
+        $this->assertSame('👍', $item->getReactions()[0]->getType()->getEmoji());
     }
 
     protected function assertFullItem($item)
@@ -49,6 +54,21 @@ class MessageReactionCountUpdatedTest extends AbstractTypeTest
         $this->assertEquals(ChatTest::createFullInstance(), $item->getChat());
         $this->assertEquals(1, $item->getMessageId());
         $this->assertEquals(1682343644, $item->getDate());
-        $this->assertEquals([ReactionTypeEmojiTest::createFullInstance()], $item->getReactions());
+        $this->assertCount(2, $item->getReactions());
+        $this->assertReactionCount($item->getReactions()[0], ReactionTypeEmoji::class, 3);
+        $this->assertReactionCount($item->getReactions()[1], ReactionTypePaid::class, 1);
+    }
+
+    /**
+     * @param mixed $reactionCount
+     * @param class-string $typeClass
+     * @param int $totalCount
+     * @return void
+     */
+    private function assertReactionCount($reactionCount, $typeClass, $totalCount)
+    {
+        $this->assertInstanceOf(ReactionCount::class, $reactionCount);
+        $this->assertInstanceOf($typeClass, $reactionCount->getType());
+        $this->assertSame($totalCount, $reactionCount->getTotalCount());
     }
 }

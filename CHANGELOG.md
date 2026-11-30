@@ -54,6 +54,16 @@ All Notable changes to `PHP Telegram Bot Api` will be documented in this file
 - Fix `\TelegramBot\Api\Types\BackgroundType` and `BackgroundFill` decoding: they instantiated the abstract base
   class, so every update with a `chat_background_set` service message crashed. The base classes now pick the concrete
   type by `type` and decode an unknown one to themselves
+- Fix `\TelegramBot\Api\BotApi::call` sending the parameters a caller didn't pass: the curl client sent every null
+  as an empty string, and Telegram rejects an empty `rich_message`, so every `editMessageText` without rich content
+  failed with `400 rich message must be non-empty`. Null parameters are now dropped for every HTTP client; `''`,
+  `false`, `0` and `'0'` are still sent
+- Fix `\TelegramBot\Api\Types\ReactionType` decoding: it instantiated the abstract base class. The base class now
+  picks the concrete type by `type` and decodes an unknown one to itself; `ArrayOfReactionType` no longer drops
+  the reactions it doesn't know
+- Add `\TelegramBot\Api\Types\ReactionTypePaid`
+- Fix `\TelegramBot\Api\Types\MessageReactionCountUpdated::$reactions` decoding: it is a list of `ReactionCount`
+  (new `ArrayOfReactionCount`), but was decoded as `ReactionType` entries and therefore always came out empty
 - Fix `\TelegramBot\Api\BotApi::editMessageText` never sending the `$linkPreviewOptions` it was given
 - Fix `\TelegramBot\Api\Types\Sticker::$premiumAnimation` decoding to a raw array instead of a `File`
 - Add `\TelegramBot\Api\Types\Sticker::$thumbnail` field (`$thumb` is deprecated since Bot API 6.6)

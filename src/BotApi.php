@@ -256,6 +256,14 @@ class BotApi
 
         $endpoint = $this->endpoint . '/' . $method;
 
+        if (null !== $data) {
+            // A null value is a parameter the caller didn't pass. It must not reach the request at all: the curl
+            // client would send it as an empty string, which Telegram rejects for some parameters (an empty
+            // rich_message fails editMessageText). Filtering here also covers custom HttpClientInterface
+            // implementations. Every other value, including '', false, 0 and '0', is meaningful and is sent.
+            $data = array_filter($data, static fn (mixed $value): bool => null !== $value);
+        }
+
         return $this->httpClient->request($endpoint, $data);
     }
 
@@ -2111,37 +2119,28 @@ class BotApi
         $canCommunicateWithBots = null,
         $callbackQueryMode = null
     ) {
-        $settings = [
-            'supports_inline_queries' => $supportsInlineQueries,
-            'inline_query_placeholder' => $inlineQueryPlaceholder,
-            'needs_inline_query_location' => $needsInlineQueryLocation,
-            'inline_feedback_share_denominator' => $inlineFeedbackShareDenominator,
-            'can_join_groups' => $canJoinGroups,
-            'can_read_all_group_messages' => $canReadAllGroupMessages,
-            'can_connect_to_business' => $canConnectToBusiness,
-            'can_manage_bots' => $canManageBots,
-            'supports_guest_queries' => $supportsGuestQueries,
-            'supports_join_request_queries' => $supportsJoinRequestQueries,
-            'has_topics_enabled' => $hasTopicsEnabled,
-            'allows_users_to_create_topics' => $allowsUsersToCreateTopics,
-            'has_topic_sidebar' => $hasTopicSidebar,
-            'can_communicate_with_bots' => $canCommunicateWithBots,
-            'callback_query_mode' => $callbackQueryMode,
-        ];
-
-        // A setting that is sent at all is applied, so unset ones must not reach the request: the HTTP clients
-        // would send null as an empty value. False is spelled out, as a bare false would be sent as an empty value
-        // (or dropped) too, which can't be told apart from "leave unchanged".
-        $data = [];
-        foreach ($settings as $name => $value) {
-            if (null === $value) {
-                continue;
-            }
-
-            $data[$name] = is_bool($value) ? ($value ? 'true' : 'false') : $value;
-        }
-
-        return $this->call('setMySettings', $data);
+        // Unset (null) settings are dropped by call(), so they stay unchanged. False is spelled out: a bare false
+        // would be sent as an empty value (or dropped by some clients), which reads as "not specified".
+        return $this->call('setMySettings', array_map(
+            static fn (mixed $value): mixed => is_bool($value) ? ($value ? 'true' : 'false') : $value,
+            [
+                'supports_inline_queries' => $supportsInlineQueries,
+                'inline_query_placeholder' => $inlineQueryPlaceholder,
+                'needs_inline_query_location' => $needsInlineQueryLocation,
+                'inline_feedback_share_denominator' => $inlineFeedbackShareDenominator,
+                'can_join_groups' => $canJoinGroups,
+                'can_read_all_group_messages' => $canReadAllGroupMessages,
+                'can_connect_to_business' => $canConnectToBusiness,
+                'can_manage_bots' => $canManageBots,
+                'supports_guest_queries' => $supportsGuestQueries,
+                'supports_join_request_queries' => $supportsJoinRequestQueries,
+                'has_topics_enabled' => $hasTopicsEnabled,
+                'allows_users_to_create_topics' => $allowsUsersToCreateTopics,
+                'has_topic_sidebar' => $hasTopicSidebar,
+                'can_communicate_with_bots' => $canCommunicateWithBots,
+                'callback_query_mode' => $callbackQueryMode,
+            ]
+        ));
     }
 
     /**

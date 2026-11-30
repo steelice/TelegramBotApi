@@ -23,7 +23,7 @@ class MessageReactionCountUpdated extends BaseType implements TypeInterface
         'chat' => Chat::class,
         'message_id' => true,
         'date' => true,
-        'reactions' => ArrayOfReactionType::class,
+        'reactions' => ArrayOfReactionCount::class,
     ];
 
     /**
@@ -50,7 +50,7 @@ class MessageReactionCountUpdated extends BaseType implements TypeInterface
     /**
      * List of reactions that are present on the message
      *
-     * @var array
+     * @var ReactionCount[]
      */
     protected $reactions;
 
@@ -106,7 +106,7 @@ class MessageReactionCountUpdated extends BaseType implements TypeInterface
     }
 
     /**
-     * @return array
+     * @return ReactionCount[]
      */
     public function getReactions()
     {
@@ -114,7 +114,7 @@ class MessageReactionCountUpdated extends BaseType implements TypeInterface
     }
 
     /**
-     * @param array $reactions
+     * @param ReactionCount[] $reactions
      * @return void
      */
     public function setReactions($reactions)

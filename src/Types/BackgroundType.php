@@ -4,16 +4,28 @@ namespace TelegramBot\Api\Types;
 
 use TelegramBot\Api\BaseType;
 use TelegramBot\Api\TypeInterface;
-use TelegramBot\Api\InvalidArgumentException;
 
 /**
  * Class BackgroundType
  * This object describes the type of a background.
  *
+ * Decoding the base class picks the concrete type by the `type` field. A type this library does not know yet
+ * decodes to the base class itself (with just `type`), so a new background kind never breaks a whole update.
+ *
  * @package TelegramBot\Api\Types
  */
-abstract class BackgroundType extends BaseType implements TypeInterface
+class BackgroundType extends BaseType implements TypeInterface
 {
+    /**
+     * @var array<string, class-string<BackgroundType>>
+     */
+    private const TYPES = [
+        'fill' => BackgroundTypeFill::class,
+        'wallpaper' => BackgroundTypeWallpaper::class,
+        'pattern' => BackgroundTypePattern::class,
+        'chat_theme' => BackgroundTypeChatTheme::class,
+    ];
+
     protected static $requiredParams = ['type'];
 
     protected static $map = [
@@ -44,13 +56,19 @@ abstract class BackgroundType extends BaseType implements TypeInterface
         $this->type = $type;
     }
 
+    /**
+     * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
+     */
     public static function fromResponse($data)
     {
-        self::validate($data);
-        /** @psalm-suppress UnsafeInstantiation */
-        $instance = new static();
-        $instance->map($data);
+        if (static::class === self::class) {
+            self::validate($data);
+            $class = self::TYPES[$data['type']] ?? null;
+            if ($class !== null) {
+                return $class::fromResponse($data);
+            }
+        }
 
-        return $instance;
+        return parent::fromResponse($data);
     }
 }

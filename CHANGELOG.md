@@ -51,6 +51,9 @@ All Notable changes to `PHP Telegram Bot Api` will be documented in this file
   - Add `\TelegramBot\Api\Types\UniqueGiftInfo::$text`, `$entities` and `$isPrivate` fields
 - Fix `\TelegramBot\Api\BaseType::map` dropping fields sent as an empty JSON object, which made every marker type
   (`ForumTopicClosed`, `GeneralForumTopicHidden`, `DisabledButton`, ...) decode to `null`
+- Fix `\TelegramBot\Api\Types\BackgroundType` and `BackgroundFill` decoding: they instantiated the abstract base
+  class, so every update with a `chat_background_set` service message crashed. The base classes now pick the concrete
+  type by `type` and decode an unknown one to themselves
 - Fix `\TelegramBot\Api\BotApi::editMessageText` never sending the `$linkPreviewOptions` it was given
 - Fix `\TelegramBot\Api\Types\Sticker::$premiumAnimation` decoding to a raw array instead of a `File`
 - Add `\TelegramBot\Api\Types\Sticker::$thumbnail` field (`$thumb` is deprecated since Bot API 6.6)

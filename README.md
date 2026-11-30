@@ -125,6 +125,42 @@ $media->addItem(new TelegramBot\Api\Types\InputMedia\InputMediaPhoto('https://av
 $bot->sendMediaGroup($chatId, $media);
 ```
 
+#### Set the bot's profile photo
+Profile photos can only be uploaded as a new file. Reference it with `attach://<name>` and pass the handle in `$attachments`:
+```php
+$bot = new \TelegramBot\Api\BotApi('YOUR_BOT_API_TOKEN');
+
+$bot->setMyProfilePhoto(
+    new \TelegramBot\Api\Types\InputProfilePhotoStatic('attach://avatar'),
+    ['avatar' => new \CURLFile('avatar.jpg')]
+);
+
+// An animated MPEG4 photo; the frame at 1.5 s is used as the static fallback
+$bot->setMyProfilePhoto(
+    new \TelegramBot\Api\Types\InputProfilePhotoAnimated('attach://avatar', 1.5),
+    ['avatar' => new \CURLFile('avatar.mp4')]
+);
+
+$bot->removeMyProfilePhoto();
+```
+
+#### Change the bot's settings
+Settings that aren't passed remain unchanged, so call it with named arguments:
+```php
+$bot = new \TelegramBot\Api\BotApi('YOUR_BOT_API_TOKEN');
+
+$bot->setMySettings(
+    supportsInlineQueries: true,
+    inlineQueryPlaceholder: 'Search…',
+    canJoinGroups: false,
+    callbackQueryMode: 'auto'
+);
+
+$me = $bot->getMe(); // \TelegramBot\Api\Types\BotFullInfo
+$me->getSupportsInlineQueries(); // true
+$me->getInlineQueryPlaceholder(); // 'Search…'
+```
+
 #### Client
 
 ```php

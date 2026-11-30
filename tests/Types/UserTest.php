@@ -31,9 +31,6 @@ class UserTest extends AbstractTypeTest
             'language_code' => 'en',
             'is_premium' => false,
             'added_to_attachment_menu' => false,
-            'can_join_groups' => true,
-            'can_read_all_group_messages' => true,
-            'supports_inline_queries' => false,
             'is_bot' => false,
         ];
     }
@@ -52,9 +49,6 @@ class UserTest extends AbstractTypeTest
         $this->assertNull($item->getLanguageCode());
         $this->assertNull($item->getIsPremium());
         $this->assertNull($item->getAddedToAttachmentMenu());
-        $this->assertNull($item->getCanJoinGroups());
-        $this->assertNull($item->getCanReadAllGroupMessages());
-        $this->assertNull($item->getSupportsInlineQueries());
         $this->assertFalse($item->isBot());
     }
 
@@ -71,9 +65,6 @@ class UserTest extends AbstractTypeTest
         $this->assertEquals('en', $item->getLanguageCode());
         $this->assertEquals(false, $item->getIsPremium());
         $this->assertEquals(false, $item->getAddedToAttachmentMenu());
-        $this->assertEquals(true, $item->getCanJoinGroups());
-        $this->assertEquals(true, $item->getCanReadAllGroupMessages());
-        $this->assertEquals(false, $item->getSupportsInlineQueries());
         $this->assertEquals(false, $item->isBot());
     }
 
@@ -162,26 +153,4 @@ class UserTest extends AbstractTypeTest
         $item->setAddedToAttachmentMenu(true);
         $this->assertTrue($item->getAddedToAttachmentMenu());
     }
-
-    public function testSetAndGetCanJoinGroups()
-    {
-        $item = new User();
-        $item->setCanJoinGroups(true);
-        $this->assertTrue($item->getCanJoinGroups());
-    }
-
-    public function testSetAndGetCanReadAllGroupMessages()
-    {
-        $item = new User();
-        $item->setCanReadAllGroupMessages(true);
-        $this->assertTrue($item->getCanReadAllGroupMessages());
-    }
-
-    public function testSetAndGetSupportsInlineQueries()
-    {
-        $item = new User();
-        $item->setSupportsInlineQueries(true);
-        $this->assertTrue($item->getSupportsInlineQueries());
-    }
-
 }

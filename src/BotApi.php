@@ -15,6 +15,7 @@ use TelegramBot\Api\Types\ArrayOfMessages;
 use TelegramBot\Api\Types\ArrayOfSticker;
 use TelegramBot\Api\Types\ArrayOfUpdates;
 use TelegramBot\Api\Types\BotCommand;
+use TelegramBot\Api\Types\BotFullInfo;
 use TelegramBot\Api\Types\ChatFullInfo;
 use TelegramBot\Api\Types\ChatInviteLink;
 use TelegramBot\Api\Types\ChatMember;
@@ -26,6 +27,7 @@ use TelegramBot\Api\Types\Inline\InlineKeyboardMarkup;
 use TelegramBot\Api\Types\Inline\QueryResult\AbstractInlineQueryResult;
 use TelegramBot\Api\Types\InputMedia\ArrayOfInputMedia;
 use TelegramBot\Api\Types\InputMedia\InputMedia;
+use TelegramBot\Api\Types\InputProfilePhoto;
 use TelegramBot\Api\Types\MaskPosition;
 use TelegramBot\Api\Types\Message;
 use TelegramBot\Api\Types\MessageEntity;
@@ -809,16 +811,18 @@ class BotApi
     }
 
     /**
-     * A simple method for testing your bot's auth token.Requires no parameters.
-     * Returns basic information about the bot in form of a User object.
+     * A simple method for testing your bot's authentication token. Requires no parameters.
+     * Returns information about the bot in the form of a BotFullInfo object.
      *
-     * @return User
+     * BotFullInfo extends User, so code that expects the User returned before Bot API 10.5 keeps working.
+     *
+     * @return BotFullInfo
      * @throws Exception
      * @throws InvalidArgumentException
      */
     public function getMe()
     {
-        return User::fromResponse($this->call('getMe'));
+        return BotFullInfo::fromResponse($this->call('getMe'));
     }
 
     /**
@@ -2006,6 +2010,138 @@ class BotApi
     public function getMyCommands()
     {
         return ArrayOfBotCommand::fromResponse($this->call('getMyCommands'));
+    }
+
+    /**
+     * Changes the profile photo of the bot. Returns True on success.
+     *
+     * Profile photos can't be reused and can only be uploaded as a new file: reference it from $photo with
+     * "attach://<name>" and pass the ["<name>" => new \CURLFile(...)] pair in $attachments.
+     *
+     * @param InputProfilePhoto $photo The new profile photo to set
+     * @param array<string, \CURLFile|\CURLStringFile> $attachments Files to upload, keyed by the name used
+     *                                                              in the "attach://<name>" reference
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function setMyProfilePhoto(InputProfilePhoto $photo, $attachments = [])
+    {
+        return $this->call('setMyProfilePhoto', [
+            'photo' => $photo->toJson(),
+        ] + $attachments);
+    }
+
+    /**
+     * Removes the profile photo of the bot. Requires no parameters. Returns True on success.
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function removeMyProfilePhoto()
+    {
+        return $this->call('removeMyProfilePhoto');
+    }
+
+    /**
+     * Use this method to change the settings of the bot. Settings that aren't specified (left null) remain
+     * unchanged. Returns True on success.
+     *
+     * Every parameter is optional, so named arguments are the most convenient way to call it:
+     * $bot->setMySettings(canJoinGroups: false, callbackQueryMode: 'auto');
+     *
+     * @param bool|null $supportsInlineQueries Pass True to enable inline mode for the bot or False to disable it
+     * @param string|null $inlineQueryPlaceholder New placeholder for inline queries, which is shown in the input
+     *                                            field after the bot's username. Pass an empty string to use
+     *                                            the default placeholder.
+     * @param bool|null $needsInlineQueryLocation Pass True to request the location of the user with every inline
+     *                                            query to the bot or False to stop requesting it
+     * @param int|null $inlineFeedbackShareDenominator Denominator of the share of chosen inline results received
+     *                                                 by the bot; the bot receives 1 out of
+     *                                                 inline_feedback_share_denominator chosen results. Must be one
+     *                                                 of 1, 10, 100, or 1000. Pass 0 to stop receiving chosen
+     *                                                 inline results.
+     * @param bool|null $canJoinGroups Pass True to allow adding the bot to groups or False to disallow it
+     * @param bool|null $canReadAllGroupMessages Pass True to disable privacy mode for the bot or False to enable it
+     * @param bool|null $canConnectToBusiness Pass True to allow connecting the bot to user accounts to manage them
+     *                                        or False to disallow it
+     * @param bool|null $canManageBots Pass True to allow creating other bots that will be controlled by the bot
+     *                                 or False to disallow it
+     * @param bool|null $supportsGuestQueries Pass True to allow guest queries to the bot from chats it isn't
+     *                                        a member of or False to disallow them
+     * @param bool|null $supportsJoinRequestQueries Pass True to allow assigning the bot to process join request
+     *                                              queries or False to disallow it
+     * @param bool|null $hasTopicsEnabled Pass True to enable forum topic mode in private chats with the bot
+     *                                    or False to disable it
+     * @param bool|null $allowsUsersToCreateTopics Pass True to allow users to create and delete topics in private
+     *                                             chats with the bot or False to disallow it
+     * @param bool|null $hasTopicSidebar Pass True to show topics in private chats with the bot in a sidebar
+     *                                   or False to stop showing them in a sidebar
+     * @param bool|null $canCommunicateWithBots Pass True to allow the bot to communicate with other bots in groups,
+     *                                          private chats, and through business accounts or False to disallow it
+     * @param string|null $callbackQueryMode Mode in which the bot receives callback queries from buttons in
+     *                                       messages sent by the bot. Must be one of "default" (the field message
+     *                                       is always used), "auto" (the field inline_message_id is used instead of
+     *                                       the field message if the message is inaccessible to the bot), or
+     *                                       "inline" (the field inline_message_id is always used).
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function setMySettings(
+        $supportsInlineQueries = null,
+        $inlineQueryPlaceholder = null,
+        $needsInlineQueryLocation = null,
+        $inlineFeedbackShareDenominator = null,
+        $canJoinGroups = null,
+        $canReadAllGroupMessages = null,
+        $canConnectToBusiness = null,
+        $canManageBots = null,
+        $supportsGuestQueries = null,
+        $supportsJoinRequestQueries = null,
+        $hasTopicsEnabled = null,
+        $allowsUsersToCreateTopics = null,
+        $hasTopicSidebar = null,
+        $canCommunicateWithBots = null,
+        $callbackQueryMode = null
+    ) {
+        $settings = [
+            'supports_inline_queries' => $supportsInlineQueries,
+            'inline_query_placeholder' => $inlineQueryPlaceholder,
+            'needs_inline_query_location' => $needsInlineQueryLocation,
+            'inline_feedback_share_denominator' => $inlineFeedbackShareDenominator,
+            'can_join_groups' => $canJoinGroups,
+            'can_read_all_group_messages' => $canReadAllGroupMessages,
+            'can_connect_to_business' => $canConnectToBusiness,
+            'can_manage_bots' => $canManageBots,
+            'supports_guest_queries' => $supportsGuestQueries,
+            'supports_join_request_queries' => $supportsJoinRequestQueries,
+            'has_topics_enabled' => $hasTopicsEnabled,
+            'allows_users_to_create_topics' => $allowsUsersToCreateTopics,
+            'has_topic_sidebar' => $hasTopicSidebar,
+            'can_communicate_with_bots' => $canCommunicateWithBots,
+            'callback_query_mode' => $callbackQueryMode,
+        ];
+
+        // A setting that is sent at all is applied, so unset ones must not reach the request: the HTTP clients
+        // would send null as an empty value. False is spelled out, as a bare false would be sent as an empty value
+        // (or dropped) too, which can't be told apart from "leave unchanged".
+        $data = [];
+        foreach ($settings as $name => $value) {
+            if (null === $value) {
+                continue;
+            }
+
+            $data[$name] = is_bool($value) ? ($value ? 'true' : 'false') : $value;
+        }
+
+        return $this->call('setMySettings', $data);
     }
 
     /**

@@ -35,10 +35,6 @@ class User extends BaseType implements TypeInterface
         'is_bot' => true,
         'is_premium' => true,
         'added_to_attachment_menu' => true,
-        'can_join_groups' => true,
-        'can_read_all_group_messages' => true,
-        'supports_inline_queries' => true,
-        'can_connect_to_business' => true
     ];
 
     /**
@@ -96,34 +92,6 @@ class User extends BaseType implements TypeInterface
      * @var bool|null
      */
     protected $addedToAttachmentMenu;
-
-    /**
-     * Optional. True, if the bot can be invited to groups. Returned only in getMe.
-     *
-     * @var bool|null
-     */
-    protected $canJoinGroups;
-
-    /**
-     * Optional. True, if privacy mode is disabled for the bot. Returned only in getMe.
-     *
-     * @var bool|null
-     */
-    protected $canReadAllGroupMessages;
-
-    /**
-     * Optional. True, if the bot supports inline queries. Returned only in getMe.
-     *
-     * @var bool|null
-     */
-    protected $supportsInlineQueries;
-
-    /**
-     * Optional. True, if the bot can be connected to a Telegram Business account to receive its messages. Returned only in getMe.
-     *
-     * @var bool|null
-     */
-    protected $canConnectToBusiness;
 
     public function getId(): int|float
     {
@@ -206,45 +174,5 @@ class User extends BaseType implements TypeInterface
     public function setAddedToAttachmentMenu($addedToAttachmentMenu): void
     {
         $this->addedToAttachmentMenu = $addedToAttachmentMenu;
-    }
-
-    public function getCanJoinGroups(): ?bool
-    {
-        return $this->canJoinGroups;
-    }
-
-    public function setCanJoinGroups($canJoinGroups): void
-    {
-        $this->canJoinGroups = $canJoinGroups;
-    }
-
-    public function getCanReadAllGroupMessages(): ?bool
-    {
-        return $this->canReadAllGroupMessages;
-    }
-
-    public function setCanReadAllGroupMessages($canReadAllGroupMessages): void
-    {
-        $this->canReadAllGroupMessages = $canReadAllGroupMessages;
-    }
-
-    public function getSupportsInlineQueries(): ?bool
-    {
-        return $this->supportsInlineQueries;
-    }
-
-    public function setSupportsInlineQueries($supportsInlineQueries): void
-    {
-        $this->supportsInlineQueries = $supportsInlineQueries;
-    }
-
-    public function getCanConnectToBusiness(): ?bool
-    {
-        return $this->canConnectToBusiness;
-    }
-
-    public function setCanConnectToBusiness($canConnectToBusiness): void
-    {
-        $this->canConnectToBusiness = $canConnectToBusiness;
     }
 }

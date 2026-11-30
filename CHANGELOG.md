@@ -3,6 +3,17 @@
 All Notable changes to `PHP Telegram Bot Api` will be documented in this file
 
 ## 3.0.0 - YYYY-MM-DD
+- Add support for the bot's own profile photo:
+  - Add `\TelegramBot\Api\BotApi::setMyProfilePhoto` api method
+  - Add `\TelegramBot\Api\BotApi::removeMyProfilePhoto` api method
+  - Add `\TelegramBot\Api\Types\InputProfilePhoto`, `InputProfilePhotoStatic` and `InputProfilePhotoAnimated`
+- Add the Bot API 10.5 bot settings:
+  - Add `\TelegramBot\Api\BotApi::setMySettings` api method
+  - Add `\TelegramBot\Api\Types\BotFullInfo`; `\TelegramBot\Api\BotApi::getMe` now returns it. It extends `User`,
+    so code expecting a `User` from `getMe` keeps working.
+  - **BC break:** `\TelegramBot\Api\Types\User::$canJoinGroups`, `$canReadAllGroupMessages`, `$supportsInlineQueries`
+    and `$canConnectToBusiness` (and their accessors) moved to `BotFullInfo`, as Telegram no longer returns them
+    in `User`. Calling them on the result of `getMe` is unaffected.
 - Add support for [Rich Messages](https://core.telegram.org/bots/api#rich-messages) (Bot API 10.1 - 10.3):
   - Add `\TelegramBot\Api\BotApi::sendRichMessage` api method
   - Add `\TelegramBot\Api\BotApi::sendRichMessageDraft` api method

@@ -50,6 +50,7 @@ class Sticker extends BaseType implements TypeInterface
         'set_name' => true,
         'mask_position' => MaskPosition::class,
         'custom_emoji_id' => true,
+        'needs_repainting' => true,
     ];
 
     /**
@@ -159,6 +160,14 @@ class Sticker extends BaseType implements TypeInterface
      * @var string
      */
     protected $customEmojiId;
+
+    /**
+     * Optional. True, if the sticker must be repainted to a text color in messages, the color of the Telegram
+     * Premium badge in emoji status, white color on chat photos, or another appropriate color in other places
+     *
+     * @var bool|null
+     */
+    protected $needsRepainting;
 
     /**
      * @return string
@@ -421,5 +430,22 @@ class Sticker extends BaseType implements TypeInterface
     public function setCustomEmojiId($customEmojiId)
     {
         $this->customEmojiId = $customEmojiId;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function getNeedsRepainting()
+    {
+        return $this->needsRepainting;
+    }
+
+    /**
+     * @param bool|null $needsRepainting
+     * @return void
+     */
+    public function setNeedsRepainting($needsRepainting)
+    {
+        $this->needsRepainting = $needsRepainting;
     }
 }

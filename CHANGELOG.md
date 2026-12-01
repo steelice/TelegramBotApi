@@ -3,6 +3,36 @@
 All Notable changes to `PHP Telegram Bot Api` will be documented in this file
 
 ## 3.0.0 - YYYY-MM-DD
+- Update the [sticker methods](https://core.telegram.org/bots/api#stickers) to the current Bot API, including
+  custom emoji sticker sets:
+  - Add `\TelegramBot\Api\Types\InputSticker`. New files are uploaded by referencing them from `InputSticker` with
+    `"attach://<name>"` and passing the `["<name>" => new \CURLFile(...)]` pairs in the method's `$attachments`
+  - **BC break:** `\TelegramBot\Api\BotApi::createNewStickerSet` now takes `$userId, $name, $title, InputSticker[] $stickers,
+    $stickerType = null, $needsRepainting = null, $attachments = []`. The `$emojis`, `$pngSticker`, `$tgsSticker`,
+    `$webmSticker` and `$maskPosition` parameters were removed, as Telegram no longer accepts them
+  - **BC break:** `\TelegramBot\Api\BotApi::addStickerToSet` now takes `$userId, $name, InputSticker $sticker, $attachments = []`
+  - **BC break:** `\TelegramBot\Api\BotApi::uploadStickerFile` now takes `$userId, $sticker, $stickerFormat`
+    (`$pngSticker` was renamed, `$stickerFormat` is required)
+  - **BC break:** `\TelegramBot\Api\BotApi::setStickerSetThumbnail` now takes `$name, $userId, $format, $thumbnail = null`
+    (`$format` is required) and calls `setStickerSetThumbnail` instead of the removed `setStickerSetThumb` endpoint.
+    The deprecated `\TelegramBot\Api\BotApi::setStickerSetThumb` alias was removed
+  - Add `\TelegramBot\Api\BotApi::replaceStickerInSet`, `deleteStickerFromSet`, `deleteStickerSet`, `setStickerSetTitle`,
+    `setStickerEmojiList`, `setStickerKeywords`, `setStickerMaskPosition` and `setCustomEmojiStickerSetThumbnail` api methods
+  - Fix `\TelegramBot\Api\BotApi::getCustomEmojiStickers`: it sent the identifiers as a PHP array instead of a JSON
+    array and decoded the result as a `StickerSet`, so it always failed. It now returns `Sticker[]`, and
+    `$customEmojiIds` is required
+  - Fix `\TelegramBot\Api\Types\StickerSet` decoding: `is_animated` and `is_video` are no longer required (Telegram
+    removed them in Bot API 7.2), so `getStickerSet` failed with "Validation failed. Missing required parameters".
+    `StickerSet::getIsAnimated()` and `getIsVideo()` are deprecated and return `null` for current responses
+  - Add `\TelegramBot\Api\Types\Sticker::$needsRepainting` field
+- Add `\TelegramBot\Api\Types\KeyboardButton::$iconCustomEmojiId` and `$style` fields, as in `InlineKeyboardButton`
+- Fix `\TelegramBot\Api\BaseType::toJson` serializing objects nested in arrays as empty JSON objects: only the first
+  level of an array was converted, so `new InlineKeyboardMarkup([[$button]])` with `InlineKeyboardButton` (or
+  `KeyboardButton` in `ReplyKeyboardMarkup`) objects was sent as `{"inline_keyboard":[[{}]]}`. Arrays are now walked
+  recursively, and an object in a scalar-mapped field is serialized too. `AbstractRichType` reuses this serialization
+  instead of its own copy
+- Fix `\TelegramBot\Api\Http\PsrHttpClient` failing to upload files when the request also had an integer, float or
+  boolean parameter (such as `chat_id` or `user_id`): the multipart builder accepts only strings
 - Add support for the bot's own profile photo:
   - Add `\TelegramBot\Api\BotApi::setMyProfilePhoto` api method
   - Add `\TelegramBot\Api\BotApi::removeMyProfilePhoto` api method

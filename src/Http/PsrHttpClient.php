@@ -65,6 +65,10 @@ class PsrHttpClient extends AbstractHttpClient
             if ($multipart) {
                 $builder = new MultipartStreamBuilder($this->streamFactory);
                 foreach ($data as $name => $value) {
+                    // The builder accepts only strings, resources and streams, while ids are usually integers.
+                    if (\is_int($value) || \is_float($value) || \is_bool($value)) {
+                        $value = (string) $value;
+                    }
                     $builder->addResource($name, $value);
                 }
                 $stream = $builder->build();

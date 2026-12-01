@@ -88,27 +88,46 @@ abstract class BaseType
     {
         $output = [];
 
-        foreach (static::$map as $key => $item) {
+        foreach (array_keys(static::$map) as $key) {
             $property = lcfirst(self::toCamelCase($key));
             if (!is_null($this->$property)) {
-                if (is_array($this->$property)) {
-                    $output[$key] = array_map(
-                        /**
-                         * @param mixed $v
-                         * @return array|false|string
-                         */
-                        function ($v) {
-                            return is_object($v) ? $v->toJson(true) : $v;
-                        },
-                        $this->$property
-                    );
-                } else {
-                    $output[$key] = $item === true ? $this->$property : $this->$property->toJson(true);
-                }
+                $output[$key] = self::encodeValue($this->$property);
             }
         }
 
         return $inner === false ? json_encode($output) : $output;
+    }
+
+    /**
+     * Converts a field value to the data to be JSON-encoded.
+     *
+     * Arrays are walked recursively, so that objects nested at any depth, such as the rows of buttons
+     * of a keyboard, are serialized with their own toJson() instead of ending up as empty JSON objects.
+     * Scalars and objects without toJson() are returned as is.
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    protected static function encodeValue($value)
+    {
+        if (is_array($value)) {
+            return array_map(
+                /**
+                 * @param mixed $item
+                 * @return mixed
+                 */
+                static function ($item) {
+                    return self::encodeValue($item);
+                },
+                $value
+            );
+        }
+
+        if (is_object($value) && method_exists($value, 'toJson')) {
+            return $value->toJson(true);
+        }
+
+        return $value;
     }
 
     /**

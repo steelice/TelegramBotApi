@@ -43,6 +43,7 @@ class StickerTest extends AbstractTypeTest
             'set_name' => 'set',
             'custom_emoji_id' => 'custom_emoji_id',
             'mask_position' => MaskPositionTest::getMinResponse(),
+            'needs_repainting' => true,
         ];
     }
 
@@ -59,6 +60,7 @@ class StickerTest extends AbstractTypeTest
         $this->assertEquals(2, $item->getHeight());
         $this->assertEquals(false, $item->getIsAnimated());
         $this->assertEquals(false, $item->getIsVideo());
+        $this->assertNull($item->getNeedsRepainting());
     }
 
     /**
@@ -81,6 +83,7 @@ class StickerTest extends AbstractTypeTest
         $this->assertEquals('custom_emoji_id', $item->getCustomEmojiId());
         $this->assertEquals(MaskPositionTest::createMinInstance(), $item->getMaskPosition());
         $this->assertEquals(PhotoSizeTest::createMinInstance(), $item->getThumbnail());
+        $this->assertTrue($item->getNeedsRepainting());
     }
 
     public function testSetFileSizeException()

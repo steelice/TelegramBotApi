@@ -18,14 +18,15 @@ class StickerSetTest extends AbstractTypeTest
             'name' => 'name',
             'title' => 'title',
             'sticker_type' => 'regular',
-            'is_animated' => true,
-            'is_video' => true,
             'stickers' => [
                 StickerTest::getMinResponse(),
             ],
         ];
     }
 
+    /**
+     * Keeps is_animated / is_video, removed in Bot API 7.2: responses that still have them must decode.
+     */
     public static function getFullResponse()
     {
         return [
@@ -50,8 +51,8 @@ class StickerSetTest extends AbstractTypeTest
         $this->assertEquals('name', $item->getName());
         $this->assertEquals('title', $item->getTitle());
         $this->assertEquals('regular', $item->getStickerType());
-        $this->assertEquals(true, $item->getIsAnimated());
-        $this->assertEquals(true, $item->getIsVideo());
+        $this->assertNull($item->getIsAnimated());
+        $this->assertNull($item->getIsVideo());
         $this->assertEquals([StickerTest::createMinInstance()], $item->getStickers());
         $this->assertNull($item->getThumbnail());
     }

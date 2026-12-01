@@ -7,7 +7,8 @@ use TelegramBot\Api\TypeInterface;
 
 /**
  * Class KeyboardButton
- * This object represents one button of the reply keyboard.
+ * This object represents one button of the reply keyboard. At most one of the fields other than text,
+ * icon_custom_emoji_id, and style must be used to specify the type of the button.
  *
  * @package TelegramBot\Api\Types
  */
@@ -27,6 +28,8 @@ class KeyboardButton extends BaseType implements TypeInterface
      */
     protected static $map = [
         'text' => true,
+        'icon_custom_emoji_id' => true,
+        'style' => true,
         'request_users' => KeyboardButtonRequestUsers::class,
         'request_chat' => KeyboardButtonRequestChat::class,
         'request_contact' => true,
@@ -41,6 +44,20 @@ class KeyboardButton extends BaseType implements TypeInterface
      * @var string
      */
     protected $text;
+
+    /**
+     * Optional. Unique identifier of the custom emoji shown before the text of the button. Can only be used by bots that purchased additional usernames on Fragment or in the messages directly sent by the bot to private, group and supergroup chats if the owner of the bot has a Telegram Premium subscription.
+     *
+     * @var string|null
+     */
+    protected $iconCustomEmojiId;
+
+    /**
+     * Optional. Style of the button. Must be one of "danger" (red), "success" (green) or "primary" (blue). If omitted, then an app-specific style is used.
+     *
+     * @var string|null
+     */
+    protected $style;
 
     /**
      * Optional. If specified, pressing the button will open a list of suitable users.
@@ -107,6 +124,40 @@ class KeyboardButton extends BaseType implements TypeInterface
     public function setText($text)
     {
         $this->text = $text;
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getIconCustomEmojiId()
+    {
+        return $this->iconCustomEmojiId;
+    }
+
+    /**
+     * @param string|null $iconCustomEmojiId
+     * @return void
+     */
+    public function setIconCustomEmojiId($iconCustomEmojiId)
+    {
+        $this->iconCustomEmojiId = $iconCustomEmojiId;
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getStyle()
+    {
+        return $this->style;
+    }
+
+    /**
+     * @param string|null $style
+     * @return void
+     */
+    public function setStyle($style)
+    {
+        $this->style = $style;
     }
 
     /**

@@ -28,6 +28,7 @@ use TelegramBot\Api\Types\Inline\QueryResult\AbstractInlineQueryResult;
 use TelegramBot\Api\Types\InputMedia\ArrayOfInputMedia;
 use TelegramBot\Api\Types\InputMedia\InputMedia;
 use TelegramBot\Api\Types\InputProfilePhoto;
+use TelegramBot\Api\Types\InputSticker;
 use TelegramBot\Api\Types\MaskPosition;
 use TelegramBot\Api\Types\Message;
 use TelegramBot\Api\Types\MessageEntity;
@@ -1117,6 +1118,8 @@ class BotApi
     }
 
     /**
+     * Use this method to get a sticker set. On success, a StickerSet object is returned.
+     *
      * @param string $name Name of the sticker set
      * @return StickerSet
      * @throws InvalidArgumentException
@@ -1130,73 +1133,75 @@ class BotApi
     }
 
     /**
-     * @param array[] $customEmojiIds List of custom emoji identifiers.
-     *                                At most 200 custom emoji identifiers can be specified.
-     * @return StickerSet
+     * Use this method to get information about custom emoji stickers by their identifiers.
+     * Returns an Array of Sticker objects.
+     *
+     * @param string[] $customEmojiIds List of custom emoji identifiers. At most 200 custom emoji identifiers
+     *                                 can be specified.
+     * @return Sticker[]
      * @throws InvalidArgumentException
      * @throws Exception
      *
      * @author bernard-ng <bernard@devscast.tech>
      */
-    public function getCustomEmojiStickers($customEmojiIds = [])
+    public function getCustomEmojiStickers(array $customEmojiIds)
     {
-        return StickerSet::fromResponse($this->call('getCustomEmojiStickers', [
-            'custom_emoji_ids' => $customEmojiIds,
+        return ArrayOfSticker::fromResponse($this->call('getCustomEmojiStickers', [
+            'custom_emoji_ids' => json_encode(array_values($customEmojiIds)),
         ]));
     }
 
     /**
-     * Use this method to create a new sticker set owned by a user.
-     * The bot will be able to edit the sticker set thus created.
-     * You must use exactly one of the fields png_sticker, tgs_sticker, or webm_sticker.
-     * Returns True on success.
+     * Use this method to upload a file with a sticker for later use in the createNewStickerSet,
+     * addStickerToSet, or replaceStickerInSet methods (the file can be used multiple times).
+     * Returns the uploaded File on success.
      *
-     * @param int $userId User identifier of created sticker set owner
-     * @param string $pngSticker PNG image with the sticker, must be up to 512 kilobytes in size,
-     *                           dimensions must not exceed 512px, and either width or height must be exactly 512px.
+     * @param int $userId User identifier of sticker file owner
+     * @param \CURLFile|\CURLStringFile $sticker A file with the sticker in .WEBP, .PNG, .TGS, or .WEBM format.
+     *                                           See https://core.telegram.org/stickers for technical requirements.
+     * @param string $stickerFormat Format of the sticker, must be one of "static", "animated", "video"
      *
      * @return File
      *
      * @throws InvalidArgumentException
      * @throws Exception
      */
-    public function uploadStickerFile($userId, $pngSticker)
+    public function uploadStickerFile($userId, $sticker, $stickerFormat)
     {
         return File::fromResponse($this->call('uploadStickerFile', [
             'user_id' => $userId,
-            'png_sticker' => $pngSticker,
+            'sticker' => $sticker,
+            'sticker_format' => $stickerFormat,
         ]));
     }
 
     /**
      * Use this method to create a new sticker set owned by a user.
-     * The bot will be able to edit the sticker set thus created.
-     * You must use exactly one of the fields png_sticker, tgs_sticker, or webm_sticker. Returns True on success.
+     * The bot will be able to edit the sticker set thus created. Returns True on success.
+     *
+     * To upload new files, reference them from InputSticker::$sticker with "attach://<name>" and pass the
+     * ["<name>" => new \CURLFile(...)] pairs in $attachments.
      *
      * @param int $userId User identifier of created sticker set owner
      * @param string $name Short name of sticker set, to be used in t.me/addstickers/ URLs (e.g., animals).
-     *                     Can contain only english letters, digits and underscores. Must begin with a letter,
-     *                     can't contain consecutive underscores and must end in “_by_<bot username>”.
+     *                     Can contain only English letters, digits and underscores. Must begin with a letter,
+     *                     can't contain consecutive underscores and must end in "_by_<bot_username>".
      *                     <bot_username> is case insensitive. 1-64 characters.
      * @param string $title Sticker set title, 1-64 characters
-     * @param string $pngSticker PNG image with the sticker, must be up to 512 kilobytes in size,
-     *                           dimensions must not exceed 512px, and either width or height must be exactly 512px.
-     *                           Pass a file_id as a String to send a file that already exists on the Telegram servers,
-     *                           pass an HTTP URL as a String for Telegram to get a file from the Internet,
-     *                           or upload a new one using multipart/form-data.
-     * @param string $tgsSticker TGS animation with the sticker, uploaded using multipart/form-data.
-     *                           See https://core.telegram.org/animated_stickers#technical-requirements for technical requirements
-     * @param string $webmSticker WebP animation with the sticker, uploaded using multipart/form-data.
-     *                            See https://core.telegram.org/animated_stickers#technical-requirements for technical requirements
-     * @param string $stickerType Sticker type, one of “png”, “tgs”, or “webp”
-     * @param string $emojis One or more emoji corresponding to the sticker
-     * @param MaskPosition|null $maskPosition A JSON-serialized object for position where the mask should be placed on faces
-     * @param array<string, \CURLFile|\CURLStringFile> $attachments Attachments to use in attach://<attachment>
+     * @param InputSticker[] $stickers A list of 1-50 initial stickers to be added to the sticker set
+     * @param string|null $stickerType Type of stickers in the set, pass "regular", "mask", or "custom_emoji".
+     *                                 By default, a regular sticker set is created.
+     * @param bool|null $needsRepainting Pass True if stickers in the sticker set must be repainted to the color
+     *                                   of text when used in messages, the accent color if used as emoji status,
+     *                                   white on chat photos, or another appropriate color based on context;
+     *                                   for custom emoji sticker sets only
+     * @param array<string, \CURLFile|\CURLStringFile> $attachments Files to upload, keyed by the name used
+     *                                                              in the "attach://<name>" references
+     *
+     * @return bool
      *
      * @throws InvalidArgumentException
      * @throws Exception
-     *
-     * @return bool
      *
      * @author bernard-ng <bernard@devscast.tech>
      */
@@ -1204,66 +1209,76 @@ class BotApi
         $userId,
         $name,
         $title,
-        $emojis,
-        $pngSticker,
-        $tgsSticker = null,
-        $webmSticker = null,
+        array $stickers,
         $stickerType = null,
-        $maskPosition = null,
+        $needsRepainting = null,
         $attachments = []
     ) {
         return $this->call('createNewStickerSet', [
             'user_id' => $userId,
             'name' => $name,
             'title' => $title,
-            'png_sticker' => $pngSticker,
-            'tgs_sticker' => $tgsSticker,
-            'webm_sticker' => $webmSticker,
+            'stickers' => $this->encodeInputStickers($stickers),
             'sticker_type' => $stickerType,
-            'emojis' => $emojis,
-            'mask_position' => is_null($maskPosition) ? $maskPosition : $maskPosition->toJson(),
+            'needs_repainting' => $needsRepainting,
         ] + $attachments);
     }
 
     /**
-     * Use this method to add a new sticker to a set created by the bot.
-     * You must use exactly one of the fields png_sticker, tgs_sticker, or webm_sticker.
-     * Animated stickers can be added to animated sticker sets and only to them.
-     * Animated sticker sets can have up to 50 stickers.
-     * Static sticker sets can have up to 120 stickers. Returns True on success.
+     * Use this method to add a new sticker to a set created by the bot. Emoji sticker sets can have up to
+     * 200 stickers. Other sticker sets can have up to 120 stickers. Returns True on success.
      *
-     * @param string $userId
-     * @param string $name
-     * @param string $emojis
-     * @param string $pngSticker
-     * @param string|null $tgsSticker
-     * @param string|null $webmSticker
-     * @param MaskPosition|null $maskPosition
-     * @param array<string, \CURLFile|\CURLStringFile> $attachments Attachments to use in attach://<attachment>
+     * To upload a new file, reference it from InputSticker::$sticker with "attach://<name>" and pass the
+     * ["<name>" => new \CURLFile(...)] pair in $attachments.
+     *
+     * @param int $userId User identifier of sticker set owner
+     * @param string $name Sticker set name
+     * @param InputSticker $sticker Information about the added sticker. If exactly the same sticker had already
+     *                              been added to the set, then the set isn't changed.
+     * @param array<string, \CURLFile|\CURLStringFile> $attachments Files to upload, keyed by the name used
+     *                                                              in the "attach://<name>" reference
      *
      * @return bool
      * @throws Exception
      * @throws HttpException
      * @throws InvalidJsonException
      */
-    public function addStickerToSet(
-        $userId,
-        $name,
-        $emojis,
-        $pngSticker,
-        $tgsSticker = null,
-        $webmSticker = null,
-        $maskPosition = null,
-        $attachments = []
-    ) {
+    public function addStickerToSet($userId, $name, InputSticker $sticker, $attachments = [])
+    {
         return $this->call('addStickerToSet', [
             'user_id' => $userId,
             'name' => $name,
-            'png_sticker' => $pngSticker,
-            'tgs_sticker' => $tgsSticker,
-            'webm_sticker' => $webmSticker,
-            'emojis' => $emojis,
-            'mask_position' => is_null($maskPosition) ? $maskPosition : $maskPosition->toJson(),
+            'sticker' => $sticker->toJson(),
+        ] + $attachments);
+    }
+
+    /**
+     * Use this method to replace an existing sticker in a sticker set with a new one. The method is equivalent
+     * to calling deleteStickerFromSet, then addStickerToSet, then setStickerPositionInSet. Returns True on success.
+     *
+     * To upload a new file, reference it from InputSticker::$sticker with "attach://<name>" and pass the
+     * ["<name>" => new \CURLFile(...)] pair in $attachments.
+     *
+     * @param int $userId User identifier of the sticker set owner
+     * @param string $name Sticker set name
+     * @param string $oldSticker File identifier of the replaced sticker
+     * @param InputSticker $sticker Information about the added sticker. If exactly the same sticker had already
+     *                              been added to the set, then the set remains unchanged.
+     * @param array<string, \CURLFile|\CURLStringFile> $attachments Files to upload, keyed by the name used
+     *                                                              in the "attach://<name>" reference
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function replaceStickerInSet($userId, $name, $oldSticker, InputSticker $sticker, $attachments = [])
+    {
+        return $this->call('replaceStickerInSet', [
+            'user_id' => $userId,
+            'name' => $name,
+            'old_sticker' => $oldSticker,
+            'sticker' => $sticker->toJson(),
         ] + $attachments);
     }
 
@@ -1288,49 +1303,202 @@ class BotApi
     }
 
     /**
-     * Use this method to delete a sticker from a set created by the bot.
-     * Returns True on success.
+     * Use this method to delete a sticker from a set created by the bot. Returns True on success.
      *
-     * @param string $name Sticker set name
-     * @param string $userId User identifier of sticker set owner
-     * @param File|null $thumbnail A PNG image with the thumbnail,
-     *                             must be up to 128 kilobytes in size and have width and height exactly 100px,
-     *                             or a TGS animation with the thumbnail up to 32 kilobytes in size
+     * @param string $sticker File identifier of the sticker
      *
      * @return bool
-     *
-     * @throws InvalidArgumentException
      * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
      */
-    public function setStickerSetThumbnail($name, $userId, $thumbnail = null)
+    public function deleteStickerFromSet($sticker)
     {
-        return $this->call('setStickerSetThumb', [
-            'name' => $name,
-            'user_id' => $userId,
-            'thumbnail' => $thumbnail,
+        return $this->call('deleteStickerFromSet', [
+            'sticker' => $sticker,
         ]);
     }
 
     /**
-     * @deprecated Use setStickerSetThumbnail
+     * Use this method to change the list of emoji assigned to a regular or custom emoji sticker.
+     * The sticker must belong to a sticker set created by the bot. Returns True on success.
      *
-     * Use this method to delete a sticker from a set created by the bot.
-     * Returns True on success.
+     * @param string $sticker File identifier of the sticker
+     * @param string[] $emojiList A list of 1-20 emoji associated with the sticker
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function setStickerEmojiList($sticker, array $emojiList)
+    {
+        return $this->call('setStickerEmojiList', [
+            'sticker' => $sticker,
+            'emoji_list' => json_encode(array_values($emojiList)),
+        ]);
+    }
+
+    /**
+     * Use this method to change search keywords assigned to a regular or custom emoji sticker.
+     * The sticker must belong to a sticker set created by the bot. Returns True on success.
+     *
+     * @param string $sticker File identifier of the sticker
+     * @param string[]|null $keywords A list of 0-20 search keywords for the sticker with total length of up
+     *                                to 64 characters. Pass null or an empty list to remove the keywords.
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function setStickerKeywords($sticker, ?array $keywords = null)
+    {
+        return $this->call('setStickerKeywords', [
+            'sticker' => $sticker,
+            'keywords' => null === $keywords ? null : json_encode(array_values($keywords)),
+        ]);
+    }
+
+    /**
+     * Use this method to change the mask position of a mask sticker.
+     * The sticker must belong to a sticker set that was created by the bot. Returns True on success.
+     *
+     * @param string $sticker File identifier of the sticker
+     * @param MaskPosition|null $maskPosition The position where the mask should be placed on faces.
+     *                                        Pass null to remove the mask position.
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function setStickerMaskPosition($sticker, ?MaskPosition $maskPosition = null)
+    {
+        return $this->call('setStickerMaskPosition', [
+            'sticker' => $sticker,
+            'mask_position' => null === $maskPosition ? null : $maskPosition->toJson(),
+        ]);
+    }
+
+    /**
+     * Use this method to set the title of a created sticker set. Returns True on success.
      *
      * @param string $name Sticker set name
-     * @param string $userId User identifier of sticker set owner
-     * @param File|null $thumb A PNG image with the thumbnail,
-     *                         must be up to 128 kilobytes in size and have width and height exactly 100px,
-     *                         or a TGS animation with the thumbnail up to 32 kilobytes in size
+     * @param string $title Sticker set title, 1-64 characters
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function setStickerSetTitle($name, $title)
+    {
+        return $this->call('setStickerSetTitle', [
+            'name' => $name,
+            'title' => $title,
+        ]);
+    }
+
+    /**
+     * Use this method to set the thumbnail of a regular or mask sticker set. The format of the thumbnail file
+     * must match the format of the stickers in the set. Returns True on success.
+     *
+     * @param string $name Sticker set name
+     * @param int $userId User identifier of the sticker set owner
+     * @param string $format Format of the thumbnail, must be one of "static" for a .WEBP or .PNG image,
+     *                       "animated" for a .TGS animation, or "video" for a .WEBM video
+     * @param \CURLFile|\CURLStringFile|string|null $thumbnail A .WEBP or .PNG image with the thumbnail (100x100px,
+     *                                                         up to 128 kilobytes), a .TGS animation (up to
+     *                                                         32 kilobytes) or a .WEBM video (up to 32 kilobytes).
+     *                                                         Pass a file_id, an HTTP URL (except for animated
+     *                                                         and video thumbnails) or upload a new file.
+     *                                                         Pass null to drop the thumbnail and use the first
+     *                                                         sticker as the thumbnail.
      *
      * @return bool
      *
      * @throws InvalidArgumentException
      * @throws Exception
      */
-    public function setStickerSetThumb($name, $userId, $thumb = null)
+    public function setStickerSetThumbnail($name, $userId, $format, $thumbnail = null)
     {
-        return $this->setStickerSetThumbnail($name, $userId, $thumb);
+        return $this->call('setStickerSetThumbnail', [
+            'name' => $name,
+            'user_id' => $userId,
+            'thumbnail' => $thumbnail,
+            'format' => $format,
+        ]);
+    }
+
+    /**
+     * Use this method to set the thumbnail of a custom emoji sticker set. Returns True on success.
+     *
+     * @param string $name Sticker set name
+     * @param string|null $customEmojiId Custom emoji identifier of a sticker from the sticker set; pass an empty
+     *                                   string or null to drop the thumbnail and use the first sticker
+     *                                   as the thumbnail.
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function setCustomEmojiStickerSetThumbnail($name, $customEmojiId = null)
+    {
+        return $this->call('setCustomEmojiStickerSetThumbnail', [
+            'name' => $name,
+            'custom_emoji_id' => $customEmojiId,
+        ]);
+    }
+
+    /**
+     * Use this method to delete a sticker set that was created by the bot. Returns True on success.
+     *
+     * @param string $name Sticker set name
+     *
+     * @return bool
+     * @throws Exception
+     * @throws HttpException
+     * @throws InvalidJsonException
+     */
+    public function deleteStickerSet($name)
+    {
+        return $this->call('deleteStickerSet', [
+            'name' => $name,
+        ]);
+    }
+
+    /**
+     * Serializes a list of stickers for a request.
+     *
+     * @param InputSticker[] $stickers
+     *
+     * @return string
+     *
+     * @throws InvalidArgumentException
+     */
+    protected function encodeInputStickers(array $stickers)
+    {
+        return json_encode(array_map(
+            /**
+             * @param mixed $sticker
+             * @return array
+             */
+            function ($sticker) {
+                if (!$sticker instanceof InputSticker) {
+                    throw new InvalidArgumentException(sprintf(
+                        'Each sticker must be an instance of %s, %s given',
+                        InputSticker::class,
+                        get_debug_type($sticker)
+                    ));
+                }
+
+                /** @var array */
+                return $sticker->toJson(true);
+            },
+            array_values($stickers)
+        ));
     }
 
     /**

@@ -19,7 +19,7 @@ class StickerSet extends BaseType implements TypeInterface
      *
      * @var array
      */
-    protected static $requiredParams = ['name', 'title', 'sticker_type', 'is_animated', 'is_video', 'stickers'];
+    protected static $requiredParams = ['name', 'title', 'sticker_type', 'stickers'];
 
     /**
      * {@inheritdoc}
@@ -58,16 +58,22 @@ class StickerSet extends BaseType implements TypeInterface
     protected $stickerType;
 
     /**
-     * True, if the sticker set contains animated stickers
+     * True, if the sticker set contains animated stickers.
+     * Removed from the Bot API in 7.2 (sticker sets can mix formats), so it is null for current responses.
      *
-     * @var bool
+     * @deprecated check Sticker::getIsAnimated() of each sticker instead
+     *
+     * @var bool|null
      */
     protected $isAnimated;
 
     /**
-     * True, if the sticker set contains video stickers
+     * True, if the sticker set contains video stickers.
+     * Removed from the Bot API in 7.2 (sticker sets can mix formats), so it is null for current responses.
      *
-     * @var bool
+     * @deprecated check Sticker::getIsVideo() of each sticker instead
+     *
+     * @var bool|null
      */
     protected $isVideo;
 
@@ -79,7 +85,7 @@ class StickerSet extends BaseType implements TypeInterface
     protected $stickers;
 
     /**
-     * Optional. Sticker set thumbnail in the .WEBP or .TGS format
+     * Optional. Sticker set thumbnail in the .WEBP, .TGS, or .WEBM format
      *
      * @var PhotoSize|null
      */
@@ -140,7 +146,9 @@ class StickerSet extends BaseType implements TypeInterface
     }
 
     /**
-     * @return bool
+     * @deprecated removed from the Bot API in 7.2, check Sticker::getIsAnimated() of each sticker instead
+     *
+     * @return bool|null
      */
     public function getIsAnimated()
     {
@@ -148,7 +156,9 @@ class StickerSet extends BaseType implements TypeInterface
     }
 
     /**
-     * @param bool $isAnimated
+     * @deprecated removed from the Bot API in 7.2
+     *
+     * @param bool|null $isAnimated
      *
      * @return void
      */
@@ -158,7 +168,9 @@ class StickerSet extends BaseType implements TypeInterface
     }
 
     /**
-     * @return bool
+     * @deprecated removed from the Bot API in 7.2, check Sticker::getIsVideo() of each sticker instead
+     *
+     * @return bool|null
      */
     public function getIsVideo()
     {
@@ -166,7 +178,9 @@ class StickerSet extends BaseType implements TypeInterface
     }
 
     /**
-     * @param bool $isVideo
+     * @deprecated removed from the Bot API in 7.2
+     *
+     * @param bool|null $isVideo
      *
      * @return void
      */

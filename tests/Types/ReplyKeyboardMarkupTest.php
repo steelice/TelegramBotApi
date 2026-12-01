@@ -3,6 +3,8 @@
 namespace TelegramBot\Api\Test\Types;
 
 use TelegramBot\Api\Test\AbstractTypeTest;
+use TelegramBot\Api\Types\KeyboardButton;
+use TelegramBot\Api\Types\KeyboardButtonPollType;
 use TelegramBot\Api\Types\ReplyKeyboardMarkup;
 
 class ReplyKeyboardMarkupTest extends AbstractTypeTest
@@ -129,5 +131,37 @@ class ReplyKeyboardMarkupTest extends AbstractTypeTest
         $this->assertEquals(true, $item->isSelective());
         $this->assertEquals(true, $item->getIsPersistent());
         $this->assertEquals('input_field_placeholder', $item->getInputFieldPlaceholder());
+    }
+
+    public function testToJsonSerializesButtonObjects()
+    {
+        $contact = new KeyboardButton();
+        $contact->setText('Share contact');
+        $contact->setIconCustomEmojiId('5368324170671202286');
+        $contact->setStyle('primary');
+        $contact->setRequestContact(true);
+
+        $poll = new KeyboardButton();
+        $poll->setText('Create quiz');
+        $poll->setRequestPoll(KeyboardButtonPollType::fromResponse(['type' => 'quiz']));
+
+        $markup = new ReplyKeyboardMarkup([[$contact], [$poll, ['text' => 'Plain']]], true);
+
+        $this->assertSame(
+            [
+                'keyboard' => [
+                    [['text' => 'Share contact', 'icon_custom_emoji_id' => '5368324170671202286', 'style' => 'primary', 'request_contact' => true]],
+                    [['text' => 'Create quiz', 'request_poll' => ['type' => 'quiz']], ['text' => 'Plain']],
+                ],
+                'one_time_keyboard' => true,
+            ],
+            $markup->toJson(true)
+        );
+        $this->assertSame(
+            '{"keyboard":[[{"text":"Share contact","icon_custom_emoji_id":"5368324170671202286","style":"primary",'
+            . '"request_contact":true}],[{"text":"Create quiz","request_poll":{"type":"quiz"}},{"text":"Plain"}]],'
+            . '"one_time_keyboard":true}',
+            $markup->toJson()
+        );
     }
 }
